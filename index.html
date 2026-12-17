@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yozg.fun — Какой ты сегодня ёж? &amp; Совет дня от Стэтхэма</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       ПЕРЕМЕННЫЕ И ТЕМЫ (ЁЖ — СУМЕРЕЧНЫЙ ЛЕС / СТЭТХЭМ — НУАР)
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+
+      --bg-base: #07131a;
+      --bg-grad-1: rgba(24, 92, 85, 0.45);
+      --bg-grad-2: rgba(16, 48, 78, 0.55);
+      --bg-grad-3: rgba(255, 184, 77, 0.14);
+      --card-bg: rgba(12, 28, 36, 0.8);
+      --card-border: rgba(130, 224, 198, 0.22);
+      --text-main: #f2f8f7;
+      --text-muted: #9eb9be;
+      --accent-1: #ffb84d;
+      --accent-2: #3ee09e;
+      --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.48);
+    }
+
+    body.mode-statham {
+      --bg-base: #0b090a;
+      --bg-grad-1: rgba(145, 22, 22, 0.34);
+      --bg-grad-2: rgba(34, 24, 18, 0.72);
+      --bg-grad-3: rgba(245, 158, 11, 0.14);
+      --card-bg: rgba(18, 15, 16, 0.88);
+      --card-border: rgba(245, 158, 11, 0.25);
+      --text-main: #f8f5f0;
+      --text-muted: #b3a79e;
+      --accent-1: #f59e0b;
+      --accent-2: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.5;
+      transition: background-color 0.6s ease, color 0.4s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 36px;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 18% 18%, var(--bg-grad-1), transparent 52%),
+        radial-gradient(circle at 82% 24%, var(--bg-grad-2), transparent 55%),
+        radial-gradient(circle at 50% 88%, var(--bg-grad-3), transparent 50%),
+        var(--bg-base);
+      transition: background 0.65s ease;
+    }
+
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      z-index: 1;
+    }
+
+    /* Шапка и главный переключатель */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+      transition: background 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    .main-tabs {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+    }
+
+    .main-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.28s ease;
+    }
+
+    .main-tab-btn:hover { color: var(--text-main); }
+
+    .main-tab-btn.active#tab-hedgehog {
+      background: linear-gradient(135deg, rgba(62, 224, 158, 0.26), rgba(255, 184, 77, 0.22));
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(130, 224, 198, 0.45);
+    }
+
+    .main-tab-btn.active#tab-statham {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.36), rgba(245, 158, 11, 0.28));
+      color: #fff8eb;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(245, 158, 11, 0.5);
+    }
+
+    /* Панели разделов */
+    .tab-panel {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: panelFadeIn 0.35s ease;
+    }
+    .tab-panel.active { display: flex; }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: clamp(1.65rem, 5vw, 2.15rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 10%, #b7f5de 55%, #ffd280 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .statham-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 5.2vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff7e6 15%, #f59e0b 65%, #ef4444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .section-subtitle {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      max-width: 440px;
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      margin-top: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(130, 224, 198, 0.22);
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(255, 184, 77, 0.28), rgba(62, 224, 158, 0.24));
+      color: #fff6e0;
+      box-shadow: inset 0 0 0 1px rgba(255, 184, 77, 0.45);
+    }
+
+    .mode-switcher.statham-switcher { border-color: rgba(239, 68, 68, 0.28); }
+    .mode-switcher.statham-switcher .mode-btn.active {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.36), rgba(245, 158, 11, 0.28));
+      color: #fef3c7;
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.5);
+    }
+
+    /* Карточка Ежа */
+    .card, .statham-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sparkles-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .sparkle-particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: sparkleBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sparkleBurst {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0); opacity: 0; }
+    }
+
+    .daily-lock-note {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 184, 77, 0.12);
+      border: 1px solid rgba(255, 184, 77, 0.3);
+      color: #ffe2ad;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .daily-lock-note.visible { display: flex; }
+
+    .art-stage {
+      width: 188px;
+      height: 188px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 70%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      transition: transform 0.35s ease;
+    }
+
+    .art-stage svg {
+      width: 172px;
+      height: 172px;
+      display: block;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.35));
+    }
+
+    .art-stage.rolling { animation: wobbleRoll 0.18s infinite alternate ease-in-out; }
+    @keyframes wobbleRoll {
+      from { transform: scale(0.95) rotate(-5deg); }
+      to { transform: scale(1.04) rotate(5deg); }
+    }
+
+    .art-stage.pop-reveal { animation: popReveal 0.5s cubic-bezier(0.22, 1.35, 0.36, 1); }
+    @keyframes popReveal {
+      0% { transform: scale(0.74) rotate(-6deg); opacity: 0.4; }
+      65% { transform: scale(1.06) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .intro-prompt { text-align: center; padding: 4px 8px; }
+    .intro-prompt.hidden { display: none; }
+    .intro-prompt h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; }
+    .intro-prompt p { font-size: 0.92rem; color: var(--text-muted); }
+
+    .rolling-status { display: none; text-align: center; padding: 12px 0; }
+    .rolling-status.visible { display: block; }
+    .rolling-status .rolling-sub {
+      font-size: 0.84rem;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .rolling-status .rolling-name { font-size: 1.25rem; font-weight: 800; }
+
+    .result-content {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: resultFade 0.42s ease;
+    }
+    .result-content.visible { display: flex; }
+
+    @keyframes resultFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .rarity-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+    }
+    .rarity-common { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
+    .rarity-rare { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
+    .rarity-epic { background: rgba(192, 132, 252, 0.18); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.45); }
+    .rarity-legendary { background: rgba(251, 191, 36, 0.2); color: #fde68a; border-color: rgba(251, 191, 36, 0.55); }
+
+    .result-title {
+      font-size: clamp(1.35rem, 4.5vw, 1.65rem);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .result-desc {
+      font-size: 0.95rem;
+      color: #d7e7e8;
+      text-align: center;
+      max-width: 470px;
+    }
+
+    .advice-box {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(62, 224, 158, 0.12), rgba(255, 184, 77, 0.1));
+      border: 1px solid rgba(130, 224, 198, 0.24);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #eefcf7;
+      text-align: center;
+    }
+
+    /* Характеристики с тултипами */
+    .stats-grid {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-row { display: flex; flex-direction: column; gap: 6px; }
+
+    .stat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .stat-label-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+    }
+
+    .tooltip-trigger {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #d8f3ee;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tooltip-trigger:hover,
+    .tooltip-trigger:focus-visible,
+    .stat-label-wrap.tooltip-open .tooltip-trigger {
+      background: rgba(62, 224, 158, 0.25);
+      border-color: var(--accent-2);
+      outline: none;
+    }
+
+    .tooltip-bubble {
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 9px);
+      width: 245px;
+      max-width: 74vw;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #0d222c;
+      border: 1px solid rgba(130, 224, 198, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      color: #e6f5f3;
+      font-size: 0.78rem;
+      font-weight: 500;
+      line-height: 1.4;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .stat-label-wrap:hover .tooltip-bubble,
+    .stat-label-wrap.tooltip-open .tooltip-bubble {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .stat-val { font-weight: 800; color: #ffffff; }
+
+    .stat-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stat-fill.fog { background: linear-gradient(90deg, #60a5fa, #a78bfa); }
+    .stat-fill.spiky { background: linear-gradient(90deg, #fb7185, #f59e0b); }
+    .stat-fill.cozy { background: linear-gradient(90deg, #34d399, #fbbf24); }
+
+    /* Блок мема */
+    .meme-card {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      background: rgba(7, 15, 20, 0.85);
+      border: 1px solid rgba(148, 197, 190, 0.24);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meme-head {
+      padding: 9px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a9c7c4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .meme-canvas-wrap {
+      width: 100%;
+      aspect-ratio: 420 / 260;
+      background: #141c21;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .meme-canvas-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .meme-caption {
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #e7f0ee;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Кнопки */
+    .actions-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 15px 22px;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 800;
+      color: #08181f;
+      background: linear-gradient(135deg, #ffd166 0%, #ff9f43 48%, #3ee09e 100%);
+      box-shadow: 0 10px 28px rgba(255, 168, 76, 0.28);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .primary-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(255, 168, 76, 0.38);
+      filter: brightness(1.05);
+    }
+    .primary-btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+    .primary-btn:disabled { opacity: 0.56; cursor: not-allowed; filter: grayscale(0.35); }
+
+    .copy-btn {
+      display: none;
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border-radius: var(--radius-pill);
+      padding: 12px 18px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .copy-btn.visible { display: inline-flex; }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.28); }
+
+    /* Карточка Стэтхэма */
+    .statham-poster {
+      width: 100%;
+      min-height: 350px;
+      border-radius: var(--radius-lg);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: #120d0d;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      user-select: none;
+    }
+    .statham-poster:hover { transform: translateY(-2px); border-color: rgba(245, 158, 11, 0.55); }
+    .statham-poster.locked { cursor: default; }
+    .statham-poster.locked:hover { transform: none; border-color: rgba(245, 158, 11, 0.28); }
+
+    .statham-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      transition: opacity 0.22s ease, transform 0.35s ease;
+    }
+    .statham-bg-layer svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .statham-poster.switching .statham-bg-layer,
+    .statham-poster.switching .statham-quote-overlay {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+
+    .statham-gradient-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(8,6,7,0.14) 0%, rgba(8,6,7,0.34) 38%, rgba(8,6,7,0.86) 72%, rgba(8,6,7,0.96) 100%);
+    }
+
+    .statham-tap-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 4;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      color: #fde68a;
+      font-size: 0.76rem;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .statham-quote-overlay {
+      position: relative;
+      z-index: 3;
+      padding: 24px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .statham-quote-mark {
+      font-family: var(--font-serif);
+      font-size: 3rem;
+      line-height: 0.55;
+      color: #f59e0b;
+      opacity: 0.85;
+    }
+
+    .statham-quote-text {
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 4.1vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.38;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .statham-author {
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-top: 2px;
+    }
+
+    .statham-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 15px 22px;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #dc2626 0%, #ea580c 55%, #f59e0b 100%);
+      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.3);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .statham-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(234, 88, 12, 0.42); filter: brightness(1.06); }
+    .statham-btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+    .statham-btn:disabled { opacity: 0.56; cursor: not-allowed; filter: grayscale(0.3); }
+
+    .footer {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      opacity: 0.82;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 30, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+      z-index: 100;
+      text-align: center;
+      max-width: 90vw;
+    }
+    .toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 480px) {
+      body { padding: 14px 12px 28px; }
+      .card, .statham-card { padding: 18px 14px; border-radius: 22px; }
+      .main-tab-btn { font-size: 0.88rem; padding: 11px 10px; }
+      .statham-poster { min-height: 320px; }
+    }
+  </style>
+</head>
+<body class="mode-hedgehog">
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-dot"></span>
+        <span>yozg.fun</span>
+      </div>
+
+      <nav class="main-tabs" role="tablist" aria-label="Выбор раздела">
+        <button type="button" class="main-tab-btn active" id="tab-hedgehog" role="tab" aria-selected="true" aria-controls="panel-hedgehog">
+          <span>🦔</span>
+          <span>Ёж дня</span>
+        </button>
+        <button type="button" class="main-tab-btn" id="tab-statham" role="tab" aria-selected="false" aria-controls="panel-statham">
+          <span>🕶️</span>
+          <span>Совет Стэтхэма</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- РЕЖИМ 1: КАКОЙ ТЫ СЕГОДНЯ ЁЖ? -->
+    <section class="tab-panel active" id="panel-hedgehog" role="tabpanel" aria-labelledby="tab-hedgehog">
+      <div class="section-head">
+        <h1 class="section-title">Какой ты сегодня ёж?</h1>
+        <p class="section-subtitle">Нажми на кнопку и узнай свой тотемный образ на сегодня</p>
+
+        <div class="mode-switcher" role="tablist" aria-label="Режим ежа">
+          <button type="button" class="mode-btn active" id="mode-unlimited" role="tab" aria-selected="true">Безлимит</button>
+          <button type="button" class="mode-btn" id="mode-daily" role="tab" aria-selected="false">Ёж дня</button>
+        </div>
+      </div>
+
+      <main class="card">
+        <div class="sparkles-layer" id="sparkles-layer"></div>
+
+        <div class="daily-lock-note" id="daily-lock-note">
+          <span>🌙</span>
+          <span>Твой ёж дня уже выбран — новый откроется завтра</span>
+        </div>
+
+        <div class="art-stage" id="hedgehog-art-box"></div>
+
+        <div class="intro-prompt" id="intro-prompt">
+          <h2>Кто прячется в тумане?</h2>
+          <p>Запусти рандомайзер, чтобы получить свой образ, совет и мем.</p>
+        </div>
+
+        <div class="rolling-status" id="rolling-status">
+          <div class="rolling-sub">Ищем в тумане...</div>
+          <div class="rolling-name" id="rolling-title">🦔 ...</div>
+        </div>
+
+        <div class="result-content" id="result-content">
+          <span class="rarity-tag rarity-common" id="res-rarity">Классический</span>
+          <h2 class="result-title" id="res-title"></h2>
+          <p class="result-desc" id="res-desc"></p>
+          <div class="advice-box" id="res-advice"></div>
+
+          <div class="stats-grid">
+            <div class="stat-row">
+              <div class="stat-header">
+                <span class="stat-label-wrap">
+                  <span>🌫️ Уровень тумана</span>
+                  <button type="button" class="tooltip-trigger" aria-label="Пояснение: Уровень тумана">?</button>
+                  <span class="tooltip-bubble" role="tooltip">Насколько ёж сегодня в своих мыслях, мечтателен или ушёл искать лошадку.</span>
+                </span>
+                <span class="stat-val" id="stat-fog-val">0%</span>
+              </div>
+              <div class="stat-track"><div class="stat-fill fog" id="stat-fog-bar"></div></div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-header">
+                <span class="stat-label-wrap">
+                  <span>🌵 Индекс колючести</span>
+                  <button type="button" class="tooltip-trigger" aria-label="Пояснение: Индекс колючести">?</button>
+                  <span class="tooltip-bubble" role="tooltip">Насколько легко сегодня нарушить личные границы ежа.</span>
+                </span>
+                <span class="stat-val" id="stat-spiky-val">0%</span>
+              </div>
+              <div class="stat-track"><div class="stat-fill spiky" id="stat-spiky-bar"></div></div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-header">
+                <span class="stat-label-wrap">
+                  <span>☕ Запас уюта</span>
+                  <button type="button" class="tooltip-trigger" aria-label="Пояснение: Запас уюта">?</button>
+                  <span class="tooltip-bubble" role="tooltip">Уровень внутреннего тепла, готовности к чаю, пледу и добрым делам.</span>
+                </span>
+                <span class="stat-val" id="stat-cozy-val">0%</span>
+              </div>
+              <div class="stat-track"><div class="stat-fill cozy" id="stat-cozy-bar"></div></div>
+            </div>
+          </div>
+
+          <div class="meme-card">
+            <div class="meme-head">
+              <span>🎞️ Мем этого ежа</span>
+              <span>Ёжик в тумане</span>
+            </div>
+            <div class="meme-canvas-wrap" id="meme-svg-wrap"></div>
+            <div class="meme-caption" id="meme-caption"></div>
+          </div>
+        </div>
+
+        <div class="actions-stack">
+          <button type="button" class="primary-btn" id="roll-btn">Узнать своего ежа</button>
+          <button type="button" class="copy-btn" id="copy-btn">
+            <span>📋</span>
+            <span>Скопировать текст</span>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- РЕЖИМ 2: СОВЕТ ДНЯ ОТ СТЭТХЭМА -->
+    <section class="tab-panel" id="panel-statham" role="tabpanel" aria-labelledby="tab-statham">
+      <div class="section-head">
+        <h1 class="statham-title">Совет дня от Стэтхэма</h1>
+        <p class="section-subtitle">Суровая житейская мудрость на все случаи жизни</p>
+
+        <div class="mode-switcher statham-switcher" role="tablist" aria-label="Режим советов Стэтхэма">
+          <button type="button" class="mode-btn active" id="statham-mode-unlimited" role="tab" aria-selected="true">Безлимит</button>
+          <button type="button" class="mode-btn" id="statham-mode-daily" role="tab" aria-selected="false">Совет дня</button>
+        </div>
+      </div>
+
+      <div class="statham-card">
+        <div class="daily-lock-note" id="statham-daily-lock-note">
+          <span>🌙</span>
+          <span>Совет дня уже выбран — новый откроется завтра</span>
+        </div>
+
+        <div class="statham-poster" id="statham-poster" role="button" tabindex="0" aria-label="Показать следующий совет">
+          <div class="statham-bg-layer" id="statham-bg-layer"></div>
+          <div class="statham-gradient-mask"></div>
+          <div class="statham-tap-badge" id="statham-tap-badge">Нажми на постер ↻</div>
+          <div class="statham-quote-overlay">
+            <span class="statham-quote-mark">“</span>
+            <p class="statham-quote-text" id="statham-quote-text"></p>
+            <div class="statham-author">— Джейсон Стэтхэм</div>
+          </div>
+        </div>
+
+        <div class="actions-stack">
+          <button type="button" class="statham-btn" id="statham-next-btn">Ещё совет</button>
+          <button type="button" class="copy-btn visible" id="statham-copy-btn">
+            <span>📋</span>
+            <span>Скопировать цитату</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">yozg.fun — ежедневная доза ежиной мудрости и суровых советов</footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         БЕЗОПАСНОЕ ХРАНИЛИЩЕ (С ФОЛЛБЭКОМ В ПАМЯТЬ ДЛЯ IFRAME)
+         ======================================================================== */
+      const memoryStore = {};
+      function safeGet(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return memoryStore[key] || null; }
+      }
+      function safeSet(key, val) {
+        memoryStore[key] = val;
+        try { window.localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      /* ========================================================================
+         ДАННЫЕ: 31 УНИКАЛЬНЫЙ ЁЖ
+         ======================================================================== */
+      const RARITY_META = {
+        common:    { label: "Классический", className: "rarity-common" },
+        rare:      { label: "Редкий",       className: "rarity-rare" },
+        epic:      { label: "Эпический",    className: "rarity-epic" },
+        legendary: { label: "Легендарный",  className: "rarity-legendary" }
+      };
+
+      const HEDGEHOGS = [
+        // 1–7: Обязательные ежи
+        {
+          id: "scientist", title: "Учёный ёж", icon: "🔬", rarity: "epic",
+          desc: "Ставит опыты над чаем, гравитацией и собственным режимом сна. Готов доказать любую гипотезу с помощью красных ниток.",
+          advice: "Запиши гениальную мысль сразу, пока она не испарилась как жидкий азот.",
+          stats: { fog: 48, spiky: 35, cozy: 62 }, palette: ["#1e3a8a", "#38bdf8", "#34d399"],
+          expr: "smart", prop: "flask", meme: "scientist",
+          memeCaption: "«ЭВРИКА! Лошадка = mc² — я всё связал на доске!»"
+        },
+        {
+          id: "engineer", title: "Ёж-конструктор", icon: "🛠️", rarity: "epic",
+          desc: "Собирает космический корабль из шишки, синей изоленты и пары иголок. Лишние болты считает запасом прочности.",
+          advice: "Не усложняй чертёж: иногда лучший механизм — это вовремя сделанный перерыв.",
+          stats: { fog: 30, spiky: 52, cozy: 58 }, palette: ["#b45309", "#f59e0b", "#38bdf8"],
+          expr: "focused", prop: "wrench", meme: "engineer",
+          memeCaption: "«Собрал мех-шишку по инструкции, а лишних болтов всё равно гора...»"
+        },
+        {
+          id: "teacher", title: "Ёж-учитель", icon: "📚", rarity: "rare",
+          desc: "Объяснит смысл жизни за 45 минут и ещё оставит домашнее задание. Смотрит поверх очков так, что хочется выпрямить спину.",
+          advice: "Не ставь себе двойку за мелочи — твёрдой пятёрки заслуживает уже то, что ты стараешься.",
+          stats: { fog: 36, spiky: 64, cozy: 66 }, palette: ["#065f46", "#10b981", "#fbbf24"],
+          expr: "strict", prop: "book", meme: "teacher",
+          memeCaption: "«Лес рук! А узелок ты дома не забыл?!»"
+        },
+        {
+          id: "untouchable", title: "Ёж — не возьмёшь", icon: "🛡️", rarity: "legendary",
+          desc: "Голыми руками его не взять, на уговоры не пробить, а токсичные правки и дедлайны отскакивают от иголок со звоном.",
+          advice: "Береги личные границы: сегодня твоё «нет» — полное и законченное предложение.",
+          stats: { fog: 22, spiky: 99, cozy: 44 }, palette: ["#991b1b", "#ef4444", "#fbbf24"],
+          expr: "fierce", prop: "shield", meme: "untouchable",
+          memeCaption: "«Броня крепка, иголки остры — ни один дедлайн не пройдёт!»"
+        },
+        {
+          id: "student", title: "Ёж-студент", icon: "🎓", rarity: "common",
+          desc: "Выучил весь семестр за одну ночь, питается надеждой и кофе, но на экзамене всё равно уверенно импровизирует.",
+          advice: "Сделай хотя бы один маленький шаг по делу — и паника станет в два раза тише.",
+          stats: { fog: 74, spiky: 42, cozy: 51 }, palette: ["#4338ca", "#818cf8", "#f472b6"],
+          expr: "tired", prop: "gradcap", meme: "student",
+          memeCaption: "«03:59, пятая кружка кофе: выучу весь туман за одну ночь!»"
+        },
+        {
+          id: "athlete", title: "Ёж-спортсмен", icon: "🏋️", rarity: "rare",
+          desc: "Начинает утро с разминки, пьёт воду по таймеру и таскает самые тяжёлые яблоки и грибы чисто ради рельефа.",
+          advice: "Разомни плечи и сделай глубокий вдох — энергия любит движение.",
+          stats: { fog: 14, spiky: 58, cozy: 60 }, palette: ["#0f766e", "#14b8a6", "#facc15"],
+          expr: "fierce", prop: "dumbbell", meme: "athlete",
+          memeCaption: "«Режим зверя! Даже если вместо блинов на штанге — яблоки и грибы»"
+        },
+        {
+          id: "chill", title: "Ёж-расслабёж", icon: "🥥", rarity: "legendary",
+          desc: "Официальный амбассадор спокойствия. Его пульс синхронизирован с шумом леса, а суета просто стекает мимо гамака.",
+          advice: "Выдохни и сбавь темп — мир не развалится, если ты сделаешь паузу.",
+          stats: { fog: 68, spiky: 8, cozy: 100 }, palette: ["#0369a1", "#38bdf8", "#fde047"],
+          expr: "chill", prop: "shades", meme: "chill",
+          memeCaption: "«Пусть лошадка сама меня ищет — я в гамаке»"
+        },
+
+        // 8–31: Ещё 24 ярких разноплановых ежа
+        {
+          id: "philosopher", title: "Ёж-философ", icon: "🔥", rarity: "epic",
+          desc: "Вокруг полыхает туман и горят чаты, а он невозмутимо пьёт чай с малиновым вареньем и рассуждает о вечном.",
+          advice: "Сохраняй спокойствие: половина пожаров гаснет сама, если не подливать панику.",
+          stats: { fog: 62, spiky: 32, cozy: 78 }, palette: ["#9a3412", "#f97316", "#fde047"],
+          expr: "happy", prop: "coffee", meme: "this_is_fine",
+          memeCaption: "«This is fine. Чай горячий, а огонь только добавляет уюта»"
+        },
+        {
+          id: "investor", title: "Ёж-инвестор", icon: "📈", rarity: "legendary",
+          desc: "Инвестирует в отборные боровики, ловит максимальный кэшбэк и всегда знает, куда пойдёт курс лесных яблок.",
+          advice: "Цени своё время так же высоко, как редкий белый гриб в сухой сезон.",
+          stats: { fog: 16, spiky: 60, cozy: 74 }, palette: ["#065f46", "#10b981", "#fbbf24"],
+          expr: "smug", prop: "crown", meme: "stonks",
+          memeCaption: "«ГРИБОНКС ↑ Вложил одну шишку — получил целую поляну!»"
+        },
+        {
+          id: "introvert", title: "Ёж-интроверт", icon: "🌵", rarity: "common",
+          desc: "Искренне радуется, когда отменяют планы. При стуке в дверь мгновенно осваивает искусство маскировки.",
+          advice: "Разреши себе побыть в тишине и подзарядить социальную батарейку.",
+          stats: { fog: 72, spiky: 68, cozy: 92 }, palette: ["#1e293b", "#64748b", "#4ade80"],
+          expr: "chill", prop: "headphones", meme: "introvert",
+          memeCaption: "«Гости?! Срочно активирую режим декоративного кактуса»"
+        },
+        {
+          id: "coffee", title: "Ёж-кофеман", icon: "☕", rarity: "common",
+          desc: "До первой чашки — сонный туманный комочек, после второй — ходячая электростанция с молниями в иголках.",
+          advice: "Не принимай важных решений на пустой желудок и без любимого напитка.",
+          stats: { fog: 25, spiky: 54, cozy: 88 }, palette: ["#78350f", "#d97706", "#fef3c7"],
+          expr: "wide", prop: "coffee", meme: "coffee",
+          memeCaption: "«Магическая трансформация: до кофе / после кофе»"
+        },
+        {
+          id: "tygyduk", title: "Ёж-тыгыдык", icon: "🌙", rarity: "epic",
+          desc: "Весь день мирно дремлет, но ровно в 03:00 ночи решает перебрать шкаф, пробежать марафон и спасти галактику.",
+          advice: "Направь вечерний прилив энергии в приятное хобби, а потом всё-таки поспи.",
+          stats: { fog: 64, spiky: 62, cozy: 52 }, palette: ["#312e81", "#6366f1", "#fde047"],
+          expr: "wide", prop: "bundle", meme: "tygyduk",
+          memeCaption: "«03:00 — идеальное время устроить спринт сквозь туман!»"
+        },
+        {
+          id: "chooser", title: "Ёж-выбиратель", icon: "🔴", rarity: "common",
+          desc: "Каждый вечер стоит перед сложнейшей дилеммой человечества и в итоге всё равно нажимает не ту кнопку.",
+          advice: "Не мучайся над мелочами — выбери то, за что завтра скажешь себе спасибо.",
+          stats: { fog: 55, spiky: 36, cozy: 64 }, palette: ["#7f1d1d", "#ef4444", "#93c5fd"],
+          expr: "wide", prop: "bundle", meme: "two_buttons",
+          memeCaption: "«Тяжёлый вечерний выбор: лечь рано или листать мемы?»"
+        },
+        {
+          id: "deadline", title: "Ёж-дедлайн", icon: "⏰", rarity: "rare",
+          desc: "Умеет делать недельную работу за два часа до сдачи. Его главная суперсила — вдохновение под тиканье таймера.",
+          advice: "Разбей большую задачу на три крошечных шага — и она перестанет пугать.",
+          stats: { fog: 34, spiky: 78, cozy: 38 }, palette: ["#7c2d12", "#ea580c", "#fde047"],
+          expr: "wide", prop: "coffee", meme: "deadline",
+          memeCaption: "«Срок сдачи: вчера. Зато росток я уже полил!»"
+        },
+        {
+          id: "drama", title: "Ёж-драма", icon: "🎭", rarity: "rare",
+          desc: "Способен разыграть шекспировскую трагедию из-за остывшего чая или пустой баночки малинового варенья.",
+          advice: "Посмотри на мелкую неприятность с улыбкой — и драма станет комедией.",
+          stats: { fog: 70, spiky: 44, cozy: 72 }, palette: ["#701a75", "#d946ef", "#fde68a"],
+          expr: "tired", prop: "bundle", meme: "drama",
+          memeCaption: "«Дождь за окном, свет софитов... и пустая банка варенья»"
+        },
+        {
+          id: "synoptic", title: "Ёж-синоптик", icon: "🌧️", rarity: "rare",
+          desc: "Всегда готов к капризам погоды и жизни: даже в самый солнечный день у него с собой надёжный зонтик.",
+          advice: "Даже если над тобой зависла тучка — помни, что вокруг полно солнца.",
+          stats: { fog: 76, spiky: 32, cozy: 70 }, palette: ["#0c4a6e", "#38bdf8", "#fde047"],
+          expr: "tired", prop: "bundle", meme: "synoptic",
+          memeCaption: "«Вокруг солнце, а надо мной — персональная грозовая тучка»"
+        },
+        {
+          id: "chef", title: "Ёж-кулинар", icon: "🍳", rarity: "common",
+          desc: "Готовит с огоньком (иногда буквально). Даже если блинчик подгорел, подаёт его с такой гордостью, что просят добавки.",
+          advice: "Порадуй себя сегодня чем-нибудь вкусным — главное, чтобы с душой!",
+          stats: { fog: 40, spiky: 28, cozy: 90 }, palette: ["#9d174d", "#f43f5e", "#fde68a"],
+          expr: "happy", prop: "bundle", meme: "chef",
+          memeCaption: "«Немного дыма на кухне — зато блинчик приготовлен с душой!»"
+        },
+        {
+          id: "traveler", title: "Ёж-путешественник", icon: "🎒", rarity: "rare",
+          desc: "Собирает рюкзак в три раза больше себя, потому что «а вдруг в лесу понадобится термос, плед и запасной фонарик».",
+          advice: "Смени сегодня привычный маршрут хотя бы на одну улицу — свежие впечатления гарантированы.",
+          stats: { fog: 46, spiky: 34, cozy: 75 }, palette: ["#155e75", "#06b6d4", "#fcd34d"],
+          expr: "happy", prop: "bundle", meme: "traveler",
+          memeCaption: "«Рюкзак больше меня, но указатель «В туман» зовёт!»"
+        },
+        {
+          id: "programmer", title: "Ёж-программист", icon: "💻", rarity: "epic",
+          desc: "Чинит баги силой взгляда и тёмной темы. Если код заработал с первого раза — начинает подозревать подвох.",
+          advice: "Не трогай то, что уже хорошо работает, и не забывай сохраняться.",
+          stats: { fog: 42, spiky: 58, cozy: 68 }, palette: ["#0f172a", "#22d3ee", "#4ade80"],
+          expr: "smart", prop: "headphones", meme: "programmer",
+          memeCaption: "«Убрал одну запятую — и туман наконец скомпилировался!»"
+        },
+        {
+          id: "dreamer", title: "Ёж-мечтатель", icon: "🌫️", rarity: "legendary",
+          desc: "Классический искатель смысла в густом молочном тумане. Вооружён биноклем, узелком и бесконечным любопытством.",
+          advice: "Если впереди туман — иди маленькими шагами, красивое всегда появляется внезапно.",
+          stats: { fog: 99, spiky: 18, cozy: 86 }, palette: ["#334155", "#94a3b8", "#e2e8f0"],
+          expr: "chill", prop: "bundle", meme: "dreamer",
+          memeCaption: "«Лошадка?! Или мне опять показалось в этом тумане?»"
+        },
+        {
+          id: "detective", title: "Ёж-детектив", icon: "🕵️", rarity: "rare",
+          desc: "За секунду находит пропавшие ключи, второй носок и главного подозреваемого по крошкам печенья на столе.",
+          advice: "Доверяй своей интуиции, но не накручивай лишних детективных сюжетов.",
+          stats: { fog: 52, spiky: 66, cozy: 56 }, palette: ["#451a03", "#b45309", "#fcd34d"],
+          expr: "focused", prop: "bundle", meme: "detective",
+          memeCaption: "«Элементарно! Крошки ведут к тому, кто съел последнюю конфету»"
+        },
+        {
+          id: "musician", title: "Ёж-музыкант", icon: "🎸", rarity: "rare",
+          desc: "Слышит ритм даже в шуме дождя и способен устроить акустический концерт на пеньке для сов и светлячков.",
+          advice: "Включи любимый трек погромче — правильный саундтрек меняет весь день.",
+          stats: { fog: 58, spiky: 26, cozy: 89 }, palette: ["#4c1d95", "#a855f7", "#fde047"],
+          expr: "happy", prop: "headphones", meme: "musician",
+          memeCaption: "«Концерт в тумане: поём про лошадку на бис!»"
+        },
+        {
+          id: "gardener", title: "Ёж-садовод", icon: "🥒", rarity: "common",
+          desc: "Разговаривает с рассадой, поливает всё по графику и радуется каждому крошечному урожаю как олимпийской медали.",
+          advice: "Поливай сегодня то, что приносит радость, а сорняки тревог просто выдерни.",
+          stats: { fog: 34, spiky: 20, cozy: 94 }, palette: ["#166534", "#4ade80", "#fde047"],
+          expr: "happy", prop: "bundle", meme: "gardener",
+          memeCaption: "«Вырастил один крошечный огурчик — горжусь, как золотым кубком!»"
+        },
+        {
+          id: "gamer", title: "Ёж-геймер", icon: "🎮", rarity: "epic",
+          desc: "Клянётся, что сыграет «буквально ещё одну катку и спать», но внезапно замечает рассвет за окном.",
+          advice: "Отдыхать и играть важно — просто не забывай выходить на свежий воздух.",
+          stats: { fog: 44, spiky: 56, cozy: 80 }, palette: ["#1e1b4b", "#8b5cf6", "#22d3ee"],
+          expr: "wide", prop: "headphones", meme: "gamer",
+          memeCaption: "«Ещё одну катку и спать... Ой, а почему за окном уже утро?»"
+        },
+        {
+          id: "romantic", title: "Ёж-романтик", icon: "💖", rarity: "rare",
+          desc: "Дарит полевые цветы, смотрит на звёзды и верит, что тёплое слово и баночка варенья растопят любой туман.",
+          advice: "Напиши сегодня доброе сообщение человеку, по которому скучаешь.",
+          stats: { fog: 66, spiky: 12, cozy: 95 }, palette: ["#9f1239", "#fb7185", "#fecdd3"],
+          expr: "happy", prop: "bundle", meme: "romantic",
+          memeCaption: "«Полевые цветы, варенье и светлячки-сердечки — идеальный вечер»"
+        },
+        {
+          id: "minimalist", title: "Ёж-минималист", icon: "🪷", rarity: "epic",
+          desc: "Отпустил лишние тревоги, очистил рабочий стол и мягко парит над суетой на листе кувшинки.",
+          advice: "Убери сегодня одну лишнюю вещь или мысль — сразу станет легче дышать.",
+          stats: { fog: 62, spiky: 10, cozy: 96 }, palette: ["#047857", "#34d399", "#fde047"],
+          expr: "chill", prop: "bundle", meme: "minimalist",
+          memeCaption: "«Ом-м-м... Никакой суеты, только пруд и золотое спокойствие»"
+        },
+        {
+          id: "boss", title: "Ёж-босс", icon: "💼", rarity: "epic",
+          desc: "В строгом костюме и при галстуке способен договориться о чём угодно — даже о том, чтобы пятница стала выходным.",
+          advice: "Говори о своих условиях спокойно и уверенно — сегодня дипломатия на твоей стороне.",
+          stats: { fog: 20, spiky: 72, cozy: 62 }, palette: ["#1f2937", "#64748b", "#fbbf24"],
+          expr: "smug", prop: "crown", meme: "boss",
+          memeCaption: "«Договор подписан лапкой: объявляю пятницу выходным!»"
+        },
+        {
+          id: "trickster", title: "Ёж-хитрец", icon: "🦊", rarity: "rare",
+          desc: "Заходит в магазин строго за хлебом, а выходит с пледом, лампой, свечками и загадочным набором грибов.",
+          advice: "Перед спонтанной покупкой сделай паузу на 10 минут — если всё ещё хочется, вещь твоя.",
+          stats: { fog: 32, spiky: 48, cozy: 84 }, palette: ["#b45309", "#fb923c", "#fde047"],
+          expr: "smug", prop: "bundle", meme: "trickster",
+          memeCaption: "«Честно, я зашёл в магазин буквально только за хлебом!»"
+        },
+        {
+          id: "rebel", title: "Ёж-бунтарь", icon: "🕶️", rarity: "epic",
+          desc: "Кожаная косуха, тёмные очки и дерзкий заезд на самокате в закат. Скучные правила ему не указ.",
+          advice: "Сделай сегодня хоть одну вещь не «как положено», а как хочется именно тебе.",
+          stats: { fog: 28, spiky: 92, cozy: 46 }, palette: ["#881337", "#f43f5e", "#fb923c"],
+          expr: "fierce", prop: "shades", meme: "rebel",
+          memeCaption: "«Косуха, самокат и закат — правила точно не для меня»"
+        },
+        {
+          id: "sleepy", title: "Ёж-соня", icon: "😴", rarity: "common",
+          desc: "Считает, что лучший вид спорта — переворот на другой бок. Знает сто способов победить утренний будильник.",
+          advice: "Если глаза слипаются, не геройствуй — организму нужен нормальный отдых.",
+          stats: { fog: 86, spiky: 14, cozy: 98 }, palette: ["#1e1b4b", "#818cf8", "#e0e7ff"],
+          expr: "sleepy", prop: "bundle", meme: "sleepy",
+          memeCaption: "«07:00 — время применить тактическую кастрюлю против будильника»"
+        },
+        {
+          id: "lucky", title: "Ёж-везунчик", icon: "🍀", rarity: "legendary",
+          desc: "Всегда успевает на зелёный свет, ловит падающие звёзды и находит четырёхлистный клевер с первого взгляда.",
+          advice: "Лови сегодняшнюю волну удачи — самое время для смелой инициативы!",
+          stats: { fog: 30, spiky: 15, cozy: 96 }, palette: ["#15803d", "#22c55e", "#fde047"],
+          expr: "happy", prop: "crown", meme: "lucky",
+          memeCaption: "«Золотые листья, клевер и звёзды — сегодня точно мой день!»"
+        }
+      ];
+
+      /* ========================================================================
+         ДАННЫЕ: 75 СОВЕТОВ СТЭТХЭМА (СТРОГО БЕЗ НОМЕРОВ)
+         ======================================================================== */
+      const STATHAM_QUOTES = [
+        // 45 пользовательских цитат
+        { text: "Пять из шести учёных доказали, что русская рулетка безопасна.", scene: "chess" },
+        { text: "Если тебя обидели незаслуженно, то вернись и заслужи.", scene: "gym" },
+        { text: "Хорошо, когда собака — друг, плохо, когда друг — собака.", scene: "wolf" },
+        { text: "Неважно, кто с кем спит, главное, чтобы все выспались.", scene: "clock" },
+        { text: "Хороший человек плохой воздух в себе держать не будет.", scene: "sunglasses" },
+        { text: "Лучше торт, из которого вылезает девушка, чем девушка, из которой вылезает торт.", scene: "spotlight" },
+        { text: "Если птица летит попой вперёд, значит, на улице сильный ветер.", scene: "rain" },
+        { text: "Самый надёжный план звучит так: «На месте разберёмся».", scene: "headlights" },
+        { text: "Когда я учился в школе, я прогуливал даже перемены.", scene: "sunglasses" },
+        { text: "Однажды я задержал дыхание на время, и время проиграло.", scene: "clock" },
+        { text: "Надоело сидеть без денег — тогда встань.", scene: "suit" },
+        { text: "Тебе одиноко, грустно от того, что тебе никто не звонит? Ляг спать днём, и тебе позвонят даже те, кого ты не знаешь.", scene: "phone" },
+        { text: "Запомни, а то забудешь.", scene: "sunglasses" },
+        { text: "Если кот упал на пульт, то это котопульта.", scene: "coffee" },
+        { text: "Когда женщина моет пол — она верит, что пол станет чище. Когда мужик моет пол — он верит, что пол рано или поздно закончится.", scene: "gym" },
+        { text: "Не бойся, когда ты один, бойся, когда ты ноль.", scene: "wolf" },
+        { text: "Если совы падают, то это совпадение. Но если совы вещают, то это совещание.", scene: "suit" },
+        { text: "Мужик сказал — мужик сделал. Из этого следует, что молчание — золото.", scene: "suit" },
+        { text: "Уважение — это когда физрук и трудовик зовут тебя выпить.", scene: "coffee" },
+        { text: "Никогда не откладывай на завтра то, на что можешь забить уже сегодня.", scene: "sunset" },
+        { text: "Хорошо там, где меня нет. Но я уже в пути.", scene: "headlights" },
+        { text: "Бесит, когда на кассе говорят, что принимают любую карту, а сами не хотят брать валет бубновый.", scene: "chess" },
+        { text: "Женщины очень милосердны: они могут простить мужчину, даже если он ни в чём не виноват.", scene: "rain" },
+        { text: "Лучше засидеться в туалете и опоздать, чем прийти вовремя и обделаться.", scene: "clock" },
+        { text: "Шесть лет не пил, не курил. Потом мать в школу отдала — и понеслось.", scene: "coffee" },
+        { text: "Ради денег люди готовы пойти на всё, даже на работу.", scene: "suit" },
+        { text: "У работы есть три плюса: пятница, зарплата и отпуск.", scene: "sunset" },
+        { text: "Если не знаешь, как поступать, поступай, как знаешь.", scene: "chess" },
+        { text: "Главное правило: сначала убедись, что положил трубку, а потом комментируй.", scene: "phone" },
+        { text: "Женщина бывает не права только в двух случаях, но в каких — никто не знает.", scene: "spotlight" },
+        { text: "Фраза «За тобой пришли», когда ты в садике и когда ты уже работаешь финансовым директором, ощущается по-разному.", scene: "headlights" },
+        { text: "Нет ничего лучше, чем проснуться по будильнику в субботу и понять, что ты просто забыл отключить его на выходные.", scene: "clock" },
+        { text: "Однажды дед сказал мне: «Никого не слушай». Потом он ещё что-то говорил, но я уже его не слушал.", scene: "sunglasses" },
+        { text: "В жизни после чёрной полосы всегда идёт белая: если тебя сегодня укусила злая собака, то завтра обязательно укусит добрая.", scene: "wolf" },
+        { text: "Не молчите, жизнь слишком коротка, чтобы всё время молчать. Но и слишком не заговаривайтесь, а то может стать ещё короче.", scene: "spotlight" },
+        { text: "Я слышал, что скупой платит дважды. Теперь хочу работать у скупого.", scene: "suit" },
+        { text: "А вы знали, что если корова утонула, то она будет давать топлёное молоко?", scene: "rain" },
+        { text: "На Кавказе умный баран при виде ножа начинает хрюкать.", scene: "chess" },
+        { text: "Дай человеку хлеб, и он сыт весь день; дай ему арбуз, и он сыт всю ночь.", scene: "coffee" },
+        { text: "Моя суббота проходила очень хорошо, пока я не понял, что это воскресенье.", scene: "clock" },
+        { text: "Хочется уехать куда-нибудь отдыхать, но, судя по деньгам, я ещё совсем не устал.", scene: "sunset" },
+        { text: "Люблю разговаривать сам с собой. В такие моменты понимаю, что остались ещё на земле умные и интересные люди.", scene: "spotlight" },
+        { text: "Я так много читал о вреде алкоголя, что решил бросить читать.", scene: "coffee" },
+        { text: "Когда я упал, звезда загадала желание.", scene: "sunset" },
+        { text: "Когда жена говорит мне: «Ответь, но только честно», я готовлюсь врать как никогда.", scene: "phone" },
+
+        // 30 классических мем-цитат Стэтхэма
+        { text: "Делай, как надо. Как не надо — не делай.", scene: "suit" },
+        { text: "Работа — не волк. Работа — ворк. А волк — это ходить.", scene: "wolf" },
+        { text: "Если закрыть глаза, становится темно. Используй эту информацию с умом.", scene: "sunglasses" },
+        { text: "В любой непонятной ситуации ложись спать. Утром проблема не исчезнет, но ты хотя бы выспишься.", scene: "clock" },
+        { text: "Никогда не сдавайся. Позорься до конца.", scene: "gym" },
+        { text: "Если тебе тяжело — значит, ты идёшь в гору. Или просто набрал слишком много пакетов в магазине.", scene: "rain" },
+        { text: "Не бери в голову — бери в пакет, так удобнее нести.", scene: "coffee" },
+        { text: "Тише едешь — дальше будешь от того места, куда едешь.", scene: "headlights" },
+        { text: "Если жизнь повернулась к тебе спиной — значит, ты идёшь впереди неё.", scene: "sunset" },
+        { text: "Мало кто знает, но если не есть после шести, то можно спокойно поесть в семь.", scene: "clock" },
+        { text: "Упал — вставай. Встал — упай. Упай — чокопай.", scene: "gym" },
+        { text: "Никогда не оглядывайся назад. Разве что когда сдаёшь задом на парковке.", scene: "headlights" },
+        { text: "Проблемы нужно решать по мере их поступления. А лучше — вообще не открывать им дверь.", scene: "suit" },
+        { text: "Будь проще, и к тебе потянутся люди. Но не слишком, а то начнут занимать деньги.", scene: "coffee" },
+        { text: "Настоящий боец никогда не сдаётся. Кроме сдачи в магазине — её всегда пересчитывай.", scene: "gym" },
+        { text: "Если тебе плюют в спину — значит, ты впереди. Если плюют в лицо — отойди, это верблюд.", scene: "sunset" },
+        { text: "Хочешь сделать хорошо — сделай сам. Хочешь сделать идеально — перенеси на понедельник.", scene: "suit" },
+        { text: "Однажды мне сказали, что я ничего не добьюсь. Я ответил: «Говорите погромче, я в наушниках».", scene: "sunglasses" },
+        { text: "Живи так, чтобы тебя не забыли. И проверяй утюг, чтобы не запомнили навсегда.", scene: "phone" },
+        { text: "Время — деньги. Когда нет денег — самое время просто посидеть и помолчать.", scene: "rain" },
+        { text: "Не жди идеального момента — возьми обычный и испорть его сам.", scene: "spotlight" },
+        { text: "Сначала ты работаешь на авторитет, потом авторитет работает на тебя, а потом вы оба ждёте пятницу.", scene: "coffee" },
+        { text: "Успех приходит к тем, кто рано встаёт. Поэтому я просто заказываю доставку на вечер.", scene: "clock" },
+        { text: "Не бойся совершать ошибки. Бойся, что их кто-то заскринит.", scene: "phone" },
+        { text: "Лучше синица в руках, чем будильник в шесть утра.", scene: "clock" },
+        { text: "Если тебя не ценят — не расстраивайся. Просто поставь ценник покрупнее.", scene: "suit" },
+        { text: "Сила не в том, чтобы никогда не падать, а в том, чтобы вовремя сделать вид, что ты просто прилёг отдохнуть.", scene: "gym" },
+        { text: "Никогда не спорь с дураками — опустишься до их уровня, а там они задавят тебя опытом и мемами.", scene: "chess" },
+        { text: "Неважно, как медленно ты идёшь, главное — не забудь, куда вообще шёл.", scene: "headlights" },
+        { text: "В конце месяца главное помнить одно: зарплата не резиновая, а до новой ещё дожить надо.", scene: "rain" }
+      ];
+
+      /* ========================================================================
+         SVG-ГЕНЕРАТОР 1: ЗАГАДОЧНЫЙ ЁЖ В ТУМАНЕ (СТАРТОВЫЙ ЭКРАН)
+         ======================================================================== */
+      function buildMysterySVG() {
+        return `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="myst_glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#3ee09e" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#07131a" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="100" cy="100" r="82" fill="url(#myst_glow)"/>
+            <ellipse cx="100" cy="148" rx="64" ry="18" fill="#cbd5e1" opacity="0.16"/>
+            <path d="M48 134 C38 106 54 68 96 68 C124 68 142 86 146 108 L158 118 C148 132 128 140 100 140 L56 140 Z" fill="#182b33" stroke="#3ee09e" stroke-opacity="0.45" stroke-width="2.5"/>
+            <circle cx="122" cy="106" r="5" fill="#fde68a" opacity="0.9"/>
+            <text x="100" y="60" text-anchor="middle" fill="#ffd166" font-size="34" font-weight="900">?</text>
+          </svg>
+        `;
+      }
+
+      /* ========================================================================
+         SVG-ГЕНЕРАТОР 2: ИНДИВИДУАЛЬНЫЙ ПОРТРЕТ КАЖДОГО ИЗ 31 ЕЖА
+         ======================================================================== */
+      function buildHedgehogSVG(h) {
+        const [c1, c2, c3] = h.palette;
+        const uid = "p_" + h.id;
+
+        let eyes = `<circle cx="80" cy="106" r="6.5" fill="#111827"/><circle cx="78" cy="104" r="2.2" fill="#fff"/><circle cx="120" cy="106" r="6.5" fill="#111827"/><circle cx="118" cy="104" r="2.2" fill="#fff"/>`;
+        let mouth = `<path d="M93 128 Q100 135 107 128" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round"/>`;
+
+        if (h.expr === "fierce") {
+          eyes += `<path d="M68 96 L89 102 M132 96 L111 102" stroke="#111827" stroke-width="3.5" stroke-linecap="round"/>`;
+          mouth = `<path d="M92 132 Q100 127 108 132" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (h.expr === "chill") {
+          eyes = `<path d="M72 106 Q80 100 88 106 M112 106 Q120 100 128 106" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round"/>`;
+        } else if (h.expr === "sleepy") {
+          eyes = `<path d="M72 108 Q80 113 88 108 M112 108 Q120 113 128 108" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>`;
+          mouth = `<ellipse cx="100" cy="131" rx="4.5" ry="3.5" fill="#7c2d12"/>`;
+        } else if (h.expr === "wide") {
+          eyes = `<circle cx="80" cy="106" r="9" fill="#fff" stroke="#111827" stroke-width="2"/><circle cx="80" cy="106" r="4.5" fill="#111827"/><circle cx="120" cy="106" r="9" fill="#fff" stroke="#111827" stroke-width="2"/><circle cx="120" cy="106" r="4.5" fill="#111827"/>`;
+          mouth = `<circle cx="100" cy="131" r="4" fill="#7c2d12"/>`;
+        } else if (h.expr === "smart" || h.expr === "strict") {
+          eyes += `<rect x="67" y="96" width="26" height="19" rx="6" fill="rgba(255,255,255,0.22)" stroke="#1e293b" stroke-width="2.8"/><rect x="107" y="96" width="26" height="19" rx="6" fill="rgba(255,255,255,0.22)" stroke="#1e293b" stroke-width="2.8"/><line x1="93" y1="105" x2="107" y2="105" stroke="#1e293b" stroke-width="2.8"/>`;
+        } else if (h.expr === "smug") {
+          eyes += `<path d="M70 98 L90 100 M110 100 L130 96" stroke="#111827" stroke-width="2.8" stroke-linecap="round"/>`;
+          mouth = `<path d="M93 130 Q103 134 111 126" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (h.expr === "tired") {
+          eyes += `<path d="M72 115 Q80 118 88 115 M112 115 Q120 118 128 115" fill="none" stroke="#64748b" stroke-width="2" opacity="0.75"/>`;
+        }
+
+        let propSvg = `<circle cx="152" cy="52" r="18" fill="${c3}" opacity="0.22"/><text x="152" y="59" text-anchor="middle" font-size="22">${h.icon}</text>`;
+        if (h.prop === "flask") propSvg = `<g transform="translate(136,120)"><path d="M12 0 L20 0 L20 14 L30 34 Q32 38 27 38 L5 38 Q0 38 2 34 L12 14 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><path d="M6 27 L26 27 L29 34 Q30 36 26 36 L6 36 Q2 36 3 34 Z" fill="#34d399"/></g>`;
+        else if (h.prop === "wrench") propSvg = `<g transform="translate(136,118) rotate(-25)"><rect x="10" y="14" width="9" height="32" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><path d="M6 4 A10 10 0 1 0 23 4 L19 10 L10 10 Z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/></g>`;
+        else if (h.prop === "book") propSvg = `<g transform="translate(132,126)"><rect x="0" y="4" width="34" height="24" rx="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/><line x1="17" y1="4" x2="17" y2="28" stroke="#fef3c7" stroke-width="2.5"/></g>`;
+        else if (h.prop === "shield") propSvg = `<g transform="translate(134,116)"><path d="M18 0 L34 8 V22 C34 34 18 42 18 42 C18 42 2 34 2 22 V8 Z" fill="#fbbf24" stroke="#991b1b" stroke-width="3"/><path d="M18 6 L28 11 V21 C28 29 18 35 18 35 Z" fill="#ef4444"/></g>`;
+        else if (h.prop === "gradcap") propSvg = `<g transform="translate(60,26)"><polygon points="40,4 80,18 40,32 0,18" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/><rect x="22" y="24" width="36" height="10" rx="3" fill="#312e81"/><line x1="74" y1="20" x2="74" y2="38" stroke="#facc15" stroke-width="2.5"/></g>`;
+        else if (h.prop === "dumbbell") propSvg = `<g transform="translate(126,132) rotate(-18)"><rect x="0" y="4" width="8" height="22" rx="3" fill="#334155"/><rect x="34" y="4" width="8" height="22" rx="3" fill="#334155"/><rect x="8" y="12" width="26" height="6" rx="2" fill="#94a3b8"/></g>`;
+        else if (h.prop === "shades") propSvg = `<g><rect x="65" y="96" width="30" height="16" rx="6" fill="#0f172a" stroke="#fde047" stroke-width="2.2"/><rect x="105" y="96" width="30" height="16" rx="6" fill="#0f172a" stroke="#fde047" stroke-width="2.2"/><line x1="95" y1="103" x2="105" y2="103" stroke="#fde047" stroke-width="2.2"/></g>`;
+        else if (h.prop === "coffee") propSvg = `<g transform="translate(136,124)"><rect x="2" y="8" width="26" height="24" rx="5" fill="#fef3c7" stroke="#78350f" stroke-width="2.2"/><path d="M28 13 Q36 13 36 20 Q36 27 28 27" fill="none" stroke="#78350f" stroke-width="2.5"/></g>`;
+        else if (h.prop === "crown") propSvg = `<g transform="translate(72,26)"><path d="M4 28 L0 8 L16 18 L28 2 L40 18 L56 8 L52 28 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/></g>`;
+        else if (h.prop === "headphones") propSvg = `<g><path d="M44 102 A56 56 0 0 1 156 102" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/><rect x="35" y="92" width="14" height="28" rx="7" fill="#0ea5e9"/><rect x="151" y="92" width="14" height="28" rx="7" fill="#0ea5e9"/></g>`;
+
+        return `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="${uid}_bg" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="${c2}" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="${c1}" stop-opacity="0.06"/>
+              </radialGradient>
+              <linearGradient id="${uid}_q" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="104" r="84" fill="url(#${uid}_bg)"/>
+            <path d="M32 118 L20 96 L40 90 L30 66 L54 70 L54 44 L76 58 L88 34 L100 54 L112 34 L124 58 L146 44 L146 70 L170 66 L160 90 L180 96 L168 118 L174 140 L148 144 L136 164 L64 164 L52 144 L26 140 Z" fill="url(#${uid}_q)" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="58" cy="84" r="14" fill="#f6d5b0" stroke="${c1}" stroke-width="3"/><circle cx="58" cy="84" r="7" fill="#f4a29e"/>
+            <circle cx="142" cy="84" r="14" fill="#f6d5b0" stroke="${c1}" stroke-width="3"/><circle cx="142" cy="84" r="7" fill="#f4a29e"/>
+            <ellipse cx="100" cy="116" rx="52" ry="44" fill="#fde4c8"/>
+            <ellipse cx="68" cy="120" rx="8" ry="5" fill="#fb7185" opacity="0.38"/>
+            <ellipse cx="132" cy="120" rx="8" ry="5" fill="#fb7185" opacity="0.38"/>
+            ${eyes}
+            <ellipse cx="100" cy="119" rx="7.5" ry="5.5" fill="#1f2937"/>
+            <ellipse cx="98" cy="117.5" rx="2.2" ry="1.4" fill="#ffffff" opacity="0.7"/>
+            ${mouth}
+            <ellipse cx="74" cy="158" rx="12" ry="7" fill="#eab38c"/>
+            <ellipse cx="126" cy="158" rx="12" ry="7" fill="#eab38c"/>
+            ${propSvg}
+          </svg>
+        `;
+      }
+
+      /* ========================================================================
+         SVG-ГЕНЕРАТОР 3: 31 РАЗНООБРАЗНЫЙ СЮЖЕТНЫЙ МЕМ В СТИЛЕ «ЁЖИКА В ТУМАНЕ» (420x260)
+         ======================================================================== */
+      function drawFogHedgehog(x, y, opts) {
+        const o = Object.assign({ scale: 1, flip: false, expr: "normal", pose: "stand", bundle: true, glasses: false, shades: false, tie: false, hat: "" }, opts || {});
+        const sx = o.flip ? -o.scale : o.scale;
+
+        if (o.pose === "curled") {
+          return `
+            <g transform="translate(${x},${y}) scale(${sx},${o.scale})">
+              <circle cx="0" cy="0" r="44" fill="#1d242a" stroke="#0f172a" stroke-width="2.5"/>
+              <path d="M-54 -8 L-42 -16 L-52 -28 L-34 -30 L-38 -46 L-20 -38 L-16 -54 L-2 -42 L10 -54 L18 -38 L34 -48 L32 -30 L50 -32 L40 -16 L54 -6 L42 6 L52 22 L34 22 L40 38 L22 32 L18 48 L4 38 L-8 50 L-16 36 L-34 44 L-32 26 L-48 26 L-40 10 Z" fill="#182026" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+              <ellipse cx="4" cy="2" rx="18" ry="13" fill="#d8d1c4"/>
+              <path d="M-6 -3 L2 0 M14 -3 L6 0" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="-1" cy="2" r="2.2" fill="#111"/><circle cx="9" cy="2" r="2.2" fill="#111"/><circle cx="4" cy="8" r="2.6" fill="#111"/>
+            </g>`;
+        }
+
+        let eyeSvg = `<circle cx="20" cy="-7" r="5" fill="#faf8f3" stroke="#181c20" stroke-width="1.3"/><circle cx="21.5" cy="-7" r="2.3" fill="#111"/><circle cx="20.5" cy="-8.2" r="0.9" fill="#fff"/>`;
+        if (o.expr === "mad") eyeSvg = `<circle cx="20" cy="-7" r="6.5" fill="#fff" stroke="#111" stroke-width="1.5"/><circle cx="21.5" cy="-7" r="1.8" fill="#111"/><path d="M14 -14 L26 -11" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>`;
+        else if (o.expr === "wide") eyeSvg = `<circle cx="20" cy="-7" r="6.8" fill="#fff" stroke="#111" stroke-width="1.4"/><circle cx="21" cy="-7" r="4.2" fill="#111"/><circle cx="19.5" cy="-8.5" r="1.3" fill="#fff"/>`;
+        else if (o.expr === "tired") eyeSvg = `<circle cx="20" cy="-7" r="5.2" fill="#fee2e2" stroke="#111" stroke-width="1.3"/><circle cx="21" cy="-7" r="2" fill="#111"/><path d="M14 -10 L26 -8" stroke="#1f2937" stroke-width="2"/>`;
+        else if (o.expr === "chill" || o.expr === "happy") eyeSvg = `<path d="M15 -7 Q20 -12 25 -7" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>`;
+        else if (o.expr === "strain") eyeSvg = `<path d="M15 -10 L23 -6 L15 -3" fill="none" stroke="#111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+        else if (o.expr === "strict" || o.expr === "smug") eyeSvg = `<circle cx="20" cy="-6" r="4.5" fill="#fff" stroke="#111" stroke-width="1.2"/><circle cx="21.5" cy="-6" r="2" fill="#111"/><path d="M14 -11 L26 -9" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>`;
+        else if (o.expr === "dramatic") eyeSvg = `<circle cx="20" cy="-6" r="4.8" fill="#fff" stroke="#111" stroke-width="1.2"/><circle cx="21" cy="-5" r="2.2" fill="#111"/><path d="M21 0 Q23 5 21 7 Q19 5 21 0 Z" fill="#60a5fa"/>`;
+
+        const eyeWear = o.glasses
+          ? `<circle cx="20" cy="-7" r="7.5" fill="rgba(255,255,255,0.18)" stroke="#1e293b" stroke-width="1.8"/><line x1="12.5" y1="-8" x2="6" y2="-10" stroke="#1e293b" stroke-width="1.6"/>`
+          : (o.shades ? `<rect x="13" y="-12" width="16" height="9" rx="3" fill="#09090b" stroke="#fbbf24" stroke-width="1.4"/><line x1="13" y1="-8" x2="5" y2="-10" stroke="#fbbf24" stroke-width="1.4"/>` : "");
+
+        let hatSvg = "";
+        if (o.hat === "chef") hatSvg = `<g transform="translate(2,-32) rotate(-10)"><path d="M-12 10 C-16 0 -6 -8 0 -4 C4 -10 16 -6 14 4 C20 6 16 14 10 14 H-10 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/></g>`;
+        else if (o.hat === "cap") hatSvg = `<g transform="translate(2,-28)"><path d="M-14 6 Q0 -10 16 6 Z" fill="#92400e" stroke="#451a03" stroke-width="1.5"/><path d="M12 5 L24 8 L14 9 Z" fill="#78350f"/></g>`;
+        else if (o.hat === "nightcap") hatSvg = `<g transform="translate(-4,-30) rotate(-18)"><path d="M-12 12 Q4 -12 20 -2 L14 12 Z" fill="#6366f1" stroke="#312e81" stroke-width="1.5"/><circle cx="21" cy="-2" r="4" fill="#f8fafc"/></g>`;
+        else if (o.hat === "straw") hatSvg = `<g transform="translate(4,-28)"><ellipse cx="0" cy="6" rx="22" ry="5" fill="#fde047" stroke="#ca8a04" stroke-width="1.4"/><path d="M-12 5 Q0 -10 12 5 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.4"/></g>`;
+        else if (o.hat === "headband") hatSvg = `<path d="M4 -17 Q14 -20 23 -14" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><path d="M4 -17 L-5 -21 M4 -16 L-4 -13" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>`;
+
+        const tieSvg = o.tie ? `<polygon points="14,10 18,10 20,24 16,28 12,24" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>` : "";
+        const bundleSvg = o.bundle ? `<g transform="translate(28,12)"><circle cx="0" cy="4" r="8.5" fill="#ece8dc" stroke="#64748b" stroke-width="1.2"/><path d="M-4 -4 L0 -9 L4 -4" fill="#ece8dc" stroke="#64748b" stroke-width="1.2"/><circle cx="-3" cy="3" r="1.3" fill="#991b1b"/><circle cx="3" cy="6" r="1.3" fill="#991b1b"/></g>` : "";
+        const legsSvg = o.pose === "run"
+          ? `<path d="M-10 12 L-24 22 M8 12 L24 20" stroke="#1e2429" stroke-width="3.8" stroke-linecap="round"/>`
+          : (o.pose === "sit" || o.pose === "lotus"
+            ? `<path d="M-10 14 Q-16 22 -4 22 M8 14 Q16 22 4 22" fill="none" stroke="#1e2429" stroke-width="3.8" stroke-linecap="round"/>`
+            : `<path d="M-8 14 L-10 26 M8 14 L10 26" stroke="#1e2429" stroke-width="3.8" stroke-linecap="round"/>`);
+        const sweatSvg = o.expr === "sweat" ? `<path d="M12 -20 Q15 -14 12 -11 Q9 -14 12 -20 Z" fill="#38bdf8"/>` : "";
+
+        return `
+          <g transform="translate(${x},${y}) scale(${sx},${o.scale})">
+            <path d="M-28 14 C-36 -8 -24 -30 0 -30 C16 -30 25 -19 28 -6 L16 16 Z" fill="#20272d"/>
+            <path d="M-30 9 L-37 -2 L-26 -8 L-33 -19 L-18 -21 L-18 -32 L-5 -27 L6 -34 L12 -24 L23 -26 L21 -13" fill="none" stroke="#171c21" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6 -13 C19 -15 35 -8 43 -2 C37 7 22 13 8 11 Z" fill="#ded7c9"/>
+            <circle cx="43" cy="-2" r="3.5" fill="#15191d"/>
+            <ellipse cx="6" cy="-17" rx="4.2" ry="5.8" fill="#cfc7b7" stroke="#20272d" stroke-width="1.5"/>
+            ${eyeSvg}${eyeWear}${sweatSvg}${legsSvg}${tieSvg}${bundleSvg}${hatSvg}
+          </g>`;
+      }
+
+      function buildMemeSVG(h) {
+        let s = "";
+        switch (h.meme) {
+          case "scientist":
+            s = `<rect width="420" height="260" fill="#1e293b"/>
+              <rect x="20" y="16" width="380" height="190" rx="8" fill="#f1e8d6" stroke="#78350f" stroke-width="5"/>
+              <rect x="40" y="34" width="96" height="52" fill="#fef08a" stroke="#ca8a04" transform="rotate(-3 88 60)"/>
+              <text x="88" y="56" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="900">ЭВРИКА!</text>
+              <text x="88" y="74" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="800">Лошадка = mc²</text>
+              <rect x="172" y="28" width="94" height="46" fill="#e0f2fe" stroke="#0284c7" transform="rotate(2 219 51)"/>
+              <text x="219" y="55" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">ТУМАН = ∞</text>
+              <rect x="294" y="40" width="84" height="54" fill="#fce7f3" stroke="#db2777" transform="rotate(-2 336 67)"/>
+              <text x="336" y="72" text-anchor="middle" fill="#be185d" font-size="10" font-weight="800">СОВА В ДЕЛЕ</text>
+              <path d="M126 62 L176 48 L296 66 L210 135 L126 62" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+              <circle cx="126" cy="62" r="4" fill="#dc2626"/><circle cx="176" cy="48" r="4" fill="#dc2626"/><circle cx="296" cy="66" r="4" fill="#dc2626"/>
+              ${drawFogHedgehog(132, 186, { scale: 1.25, expr: "mad", glasses: true, bundle: false })}
+              <line x1="168" y1="184" x2="215" y2="112" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>`;
+            break;
+          case "engineer":
+            s = `<rect width="420" height="260" fill="#172554"/>
+              <rect y="188" width="420" height="72" fill="#1e293b"/>
+              <g stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1"><line x1="0" y1="65" x2="420" y2="65"/><line x1="0" y1="130" x2="420" y2="130"/><line x1="140" y1="0" x2="140" y2="260"/><line x1="280" y1="0" x2="280" y2="260"/></g>
+              <g transform="translate(328,122)"><circle cx="0" cy="0" r="40" fill="#fbbf24" stroke="#b45309" stroke-width="7" stroke-dasharray="14 8"/><circle cx="0" cy="0" r="15" fill="#172554"/></g>
+              <rect x="22" y="22" width="180" height="42" rx="20" fill="#f8fafc" stroke="#38bdf8" stroke-width="2.5"/>
+              <text x="112" y="48" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900">Откуда лишние болты?!</text>
+              <rect x="195" y="148" width="68" height="48" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" transform="rotate(10 229 172)"/>
+              <text x="229" y="176" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="900">IKEA ЁЖ</text>
+              ${drawFogHedgehog(128, 180, { scale: 1.25, expr: "wide", pose: "sit", bundle: false })}`;
+            break;
+          case "teacher":
+            s = `<rect width="420" height="260" fill="#2c2520"/>
+              <rect x="24" y="18" width="372" height="162" rx="6" fill="#144535" stroke="#92400e" stroke-width="6"/>
+              <text x="235" y="68" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="900">Лес рук!</text>
+              <text x="235" y="106" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700">А узелок дома забыл?!</text>
+              <rect y="196" width="420" height="64" fill="#78350f"/>
+              <circle cx="332" cy="184" r="14" fill="#ef4444"/><path d="M332 170 Q336 162 342 165" fill="none" stroke="#22c55e" stroke-width="3"/>
+              ${drawFogHedgehog(106, 178, { scale: 1.25, expr: "strict", glasses: true, bundle: false })}
+              <line x1="144" y1="174" x2="215" y2="96" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>`;
+            break;
+          case "untouchable":
+            s = `<rect width="420" height="260" fill="#18121e"/>
+              <circle cx="210" cy="135" r="88" fill="#ef4444" opacity="0.14"/>
+              <g transform="translate(22,40) rotate(18)"><rect width="90" height="24" rx="12" fill="#dc2626"/><text x="45" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">ДЕДЛАЙН</text><line x1="90" y1="12" x2="118" y2="12" stroke="#fca5a5" stroke-width="3"/></g>
+              <g transform="translate(302,38) rotate(-18)"><rect width="84" height="24" rx="12" fill="#f97316"/><text x="42" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">СТРЕСС</text><line x1="0" y1="12" x2="-26" y2="12" stroke="#fed7aa" stroke-width="3"/></g>
+              <g transform="translate(28,188) rotate(-14)"><rect width="84" height="24" rx="12" fill="#9333ea"/><text x="42" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">СРОЧНО</text><line x1="84" y1="12" x2="112" y2="12" stroke="#e9d5ff" stroke-width="3"/></g>
+              <text x="142" y="88" font-size="20">💥</text><text x="262" y="84" font-size="20">⚡</text>
+              ${drawFogHedgehog(210, 135, { scale: 1.2, pose: "curled" })}`;
+            break;
+          case "student":
+            s = `<rect width="420" height="260" fill="#090d1f"/>
+              <rect x="28" y="22" width="96" height="40" rx="8" fill="#1e1b4b" stroke="#6366f1" stroke-width="2"/>
+              <text x="76" y="49" text-anchor="middle" fill="#f43f5e" font-family="monospace" font-size="22" font-weight="900">03:59</text>
+              <polygon points="295,180 120,60 120,210" fill="#38bdf8" opacity="0.16"/>
+              <rect y="195" width="420" height="65" fill="#1e293b"/>
+              <polygon points="295,195 365,195 385,120 315,120" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="3"/>
+              <rect x="26" y="176" width="18" height="20" rx="3" fill="#e2e8f0"/><rect x="50" y="176" width="18" height="20" rx="3" fill="#fde68a"/><rect x="74" y="176" width="18" height="20" rx="3" fill="#fca5a5"/>
+              <rect x="190" y="152" width="94" height="44" rx="4" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+              <text x="237" y="171" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="900">ВЫУЧУ ТУМАН</text>
+              <text x="237" y="186" text-anchor="middle" fill="#dc2626" font-size="9.5" font-weight="900">ЗА 1 НОЧЬ</text>
+              ${drawFogHedgehog(148, 174, { scale: 1.25, expr: "tired", pose: "sit", bundle: false })}`;
+            break;
+          case "athlete":
+            s = `<rect width="420" height="260" fill="#0f292e"/>
+              <rect y="205" width="420" height="55" fill="#134e4a"/>
+              <rect x="135" y="16" width="150" height="32" rx="16" fill="#facc15"/><text x="210" y="37" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900">РЕЖИМ ЗВЕРЯ 💪</text>
+              <line x1="78" y1="88" x2="342" y2="88" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="96" cy="88" r="30" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+              <circle cx="324" cy="88" r="30" fill="#22c55e" stroke="#166534" stroke-width="3"/>
+              <path d="M180 160 L158 92 M235 160 L262 92" stroke="#1e2429" stroke-width="6" stroke-linecap="round"/>
+              <text x="148" y="128" font-size="18">💦</text><text x="255" y="128" font-size="18">💦</text>
+              ${drawFogHedgehog(202, 178, { scale: 1.25, expr: "strain", hat: "headband", bundle: false })}`;
+            break;
+          case "chill":
+            s = `<rect width="420" height="260" fill="#0c2d48"/>
+              <circle cx="345" cy="50" r="28" fill="#fde047" opacity="0.85"/>
+              <rect x="28" y="75" width="18" height="185" fill="#d6d3d1"/><path d="M6 82 Q37 22 68 82 Z" fill="#dc2626"/>
+              <rect x="374" y="75" width="18" height="185" fill="#d6d3d1"/><path d="M352 82 Q383 22 414 82 Z" fill="#dc2626"/>
+              <path d="M46 132 Q210 214 374 132" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+              <rect x="85" y="20" width="250" height="34" rx="17" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+              <text x="210" y="42" text-anchor="middle" fill="#78350f" font-size="12" font-weight="900">Пусть лошадка сама меня ищет</text>
+              ${drawFogHedgehog(204, 150, { scale: 1.2, expr: "chill", shades: true, bundle: false })}`;
+            break;
+          case "this_is_fine":
+            s = `<rect width="420" height="260" fill="#450a0a"/>
+              <path d="M0 260 Q30 130 65 260 Q110 90 155 260 Q210 120 265 260 Q315 80 360 260 Q395 140 420 260 Z" fill="#ea580c"/>
+              <path d="M20 260 Q60 155 100 260 Q165 130 220 260 Q285 120 340 260 Q380 160 410 260 Z" fill="#facc15" opacity="0.85"/>
+              <rect x="215" y="176" width="135" height="14" rx="4" fill="#78350f"/>
+              <rect x="236" y="152" width="24" height="24" rx="4" fill="#f8fafc"/>
+              <rect x="282" y="146" width="28" height="30" rx="6" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/>
+              <rect x="128" y="24" width="164" height="38" rx="18" fill="#ffffff" stroke="#ea580c" stroke-width="3"/>
+              <text x="210" y="48" text-anchor="middle" fill="#7c2d12" font-size="15" font-weight="900">This is fine ☕</text>
+              ${drawFogHedgehog(145, 182, { scale: 1.25, expr: "happy", pose: "sit", bundle: false })}`;
+            break;
+          case "stonks":
+            s = `<rect width="420" height="260" fill="#061626"/>
+              <g stroke="#0e3a5c" stroke-width="1"><line x1="0" y1="65" x2="420" y2="65"/><line x1="0" y1="130" x2="420" y2="130"/><line x1="0" y1="195" x2="420" y2="195"/></g>
+              <polyline points="20,230 120,185 180,200 280,105 385,34" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <polygon points="392,28 362,32 380,54" fill="#22c55e"/>
+              <text x="225" y="54" text-anchor="middle" fill="#4ade80" font-size="26" font-weight="900">ГРИБОНКС ↑</text>
+              <text x="155" y="172" font-size="24">🍄</text><text x="260" y="96" font-size="24">🍎</text>
+              ${drawFogHedgehog(95, 195, { scale: 1.3, expr: "smug", tie: true, bundle: false })}`;
+            break;
+          case "introvert":
+            s = `<rect width="420" height="260" fill="#0f172a"/>
+              <rect x="10" y="12" width="194" height="236" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="105" y="46" text-anchor="middle" fill="#fb7185" font-size="14" font-weight="900">ТУК-ТУК! Гости!</text>
+              ${drawFogHedgehog(84, 180, { scale: 1.05, expr: "wide", bundle: false })}
+              <rect x="216" y="12" width="194" height="236" rx="10" fill="#172536" stroke="#4ade80" stroke-width="2"/>
+              <rect x="226" y="202" width="174" height="14" fill="#cbd5e1"/>
+              <polygon points="282,160 344,160 334,202 292,202" fill="#c2410c"/>
+              ${drawFogHedgehog(313, 132, { scale: 0.84, pose: "curled" })}
+              <circle cx="313" cy="92" r="7" fill="#f43f5e"/>
+              <text x="313" y="236" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">Я просто кактус 🌵</text>`;
+            break;
+          case "coffee":
+            s = `<rect width="420" height="260" fill="#0f172a"/>
+              <rect x="10" y="12" width="194" height="236" rx="10" fill="#27272a" stroke="#52525b" stroke-width="2"/>
+              <text x="107" y="42" text-anchor="middle" fill="#a1a1aa" font-size="15" font-weight="900">ДО КОФЕ</text>
+              ${drawFogHedgehog(100, 165, { scale: 1.15, expr: "tired", pose: "sit", bundle: false })}
+              <rect x="216" y="12" width="194" height="236" rx="10" fill="#2e1065" stroke="#facc15" stroke-width="2.5"/>
+              <circle cx="313" cy="155" r="65" fill="#f59e0b" opacity="0.28"/>
+              <text x="313" y="42" text-anchor="middle" fill="#fde047" font-size="15" font-weight="900">ПОСЛЕ КОФЕ ⚡</text>
+              <text x="242" y="102" font-size="22">⚡</text><text x="366" y="108" font-size="22">☕</text>
+              ${drawFogHedgehog(304, 162, { scale: 1.2, expr: "wide", bundle: false })}`;
+            break;
+          case "tygyduk":
+            s = `<rect width="420" height="260" fill="#121029"/>
+              <text x="340" y="48" text-anchor="middle" fill="#fde047" font-family="monospace" font-size="26" font-weight="900">03:00</text>
+              <g stroke="#818cf8" stroke-width="3" stroke-linecap="round" opacity="0.65"><line x1="15" y1="88" x2="145" y2="88"/><line x1="40" y1="122" x2="175" y2="122"/><line x1="10" y1="168" x2="160" y2="168"/></g>
+              <text x="64" y="112" font-size="26">🩴</text><text x="115" y="196" font-size="26">🍂</text>
+              ${drawFogHedgehog(265, 165, { scale: 1.35, expr: "wide", pose: "run", bundle: true })}`;
+            break;
+          case "two_buttons":
+            s = `<rect width="420" height="260" fill="#1e293b"/>
+              <polygon points="45,155 375,155 405,250 15,250" fill="#334155" stroke="#64748b" stroke-width="3"/>
+              <ellipse cx="130" cy="190" rx="44" ry="18" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+              <rect x="52" y="218" width="156" height="24" rx="6" fill="#0f172a"/><text x="130" y="234" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">Лечь рано</text>
+              <ellipse cx="290" cy="190" rx="44" ry="18" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+              <rect x="212" y="218" width="156" height="24" rx="6" fill="#0f172a"/><text x="290" y="234" text-anchor="middle" fill="#fde047" font-size="11" font-weight="800">Листать мемы</text>
+              ${drawFogHedgehog(202, 102, { scale: 1.35, expr: "sweat", bundle: false })}`;
+            break;
+          case "deadline":
+            s = `<rect width="420" height="260" fill="#1e1b2e"/>
+              <rect y="196" width="420" height="64" fill="#312e47"/>
+              <g transform="translate(245,42) rotate(8)">
+                <rect width="118" height="32" rx="4" fill="#ef4444"/><text x="59" y="21" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">СРОЧНО!</text>
+                <rect x="-10" y="36" width="124" height="32" rx="4" fill="#f97316"/><text x="52" y="57" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">ЕЩЁ ВЧЕРА</text>
+                <rect x="-4" y="72" width="120" height="32" rx="4" fill="#eab308"/><text x="56" y="93" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="900">ДЕДЛАЙН</text>
+              </g>
+              <polygon points="34,174 70,174 64,198 40,198" fill="#c2410c"/>
+              <path d="M52 174 Q52 152 40 148 M52 162 Q64 150 66 156" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/>
+              ${drawFogHedgehog(135, 174, { scale: 1.2, flip: true, expr: "chill", bundle: false })}`;
+            break;
+          case "drama":
+            s = `<rect width="420" height="260" fill="#090910"/>
+              <rect x="28" y="24" width="110" height="120" rx="6" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+              <g stroke="#60a5fa" stroke-width="2" opacity="0.65"><line x1="52" y1="40" x2="42" y2="75"/><line x1="88" y1="36" x2="78" y2="75"/><line x1="118" y1="50" x2="108" y2="95"/></g>
+              <polygon points="245,0 140,260 350,260" fill="#fef08a" opacity="0.18"/>
+              <text x="260" y="42" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800">Когда закончилось варенье...</text>
+              ${drawFogHedgehog(235, 186, { scale: 1.3, expr: "dramatic", bundle: true })}`;
+            break;
+          case "synoptic":
+            s = `<rect width="420" height="260" fill="#0284c7"/>
+              <circle cx="355" cy="54" r="34" fill="#fde047"/>
+              <rect y="198" width="420" height="62" fill="#16a34a"/>
+              <g transform="translate(105,24)"><circle cx="35" cy="36" r="24" fill="#334155"/><circle cx="68" cy="28" r="30" fill="#1e293b"/><circle cx="102" cy="38" r="22" fill="#334155"/><g stroke="#bae6fd" stroke-width="2.2"><line x1="42" y1="64" x2="36" y2="96"/><line x1="68" y1="64" x2="62" y2="96"/><line x1="92" y1="64" x2="86" y2="96"/></g></g>
+              <path d="M118 142 Q172 98 226 142 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="2.5"/>
+              <line x1="172" y1="142" x2="172" y2="190" stroke="#e2e8f0" stroke-width="3.5"/>
+              ${drawFogHedgehog(165, 182, { scale: 1.2, expr: "tired", bundle: false })}`;
+            break;
+          case "chef":
+            s = `<rect width="420" height="260" fill="#291d1e"/>
+              <ellipse cx="290" cy="68" rx="95" ry="42" fill="#cbd5e1" opacity="0.28"/>
+              <rect y="192" width="420" height="68" fill="#44403c"/>
+              <ellipse cx="292" cy="176" rx="52" ry="14" fill="#18181b" stroke="#52525b" stroke-width="3"/>
+              <line x1="205" y1="176" x2="245" y2="176" stroke="#18181b" stroke-width="7" stroke-linecap="round"/>
+              <rect x="210" y="28" width="176" height="38" rx="18" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+              <text x="298" y="52" text-anchor="middle" fill="#78350f" font-size="14" font-weight="900">Зато с душой!</text>
+              ${drawFogHedgehog(135, 174, { scale: 1.25, expr: "happy", hat: "chef", bundle: false })}`;
+            break;
+          case "traveler":
+            s = `<rect width="420" height="260" fill="#102a38"/>
+              <rect y="198" width="420" height="62" fill="#1e3a2f"/>
+              <rect x="315" y="70" width="12" height="135" fill="#78350f"/>
+              <polygon points="248,90 368,90 384,104 368,118 248,118" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/>
+              <text x="310" y="109" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="900">В ТУМАН</text>
+              <rect x="40" y="54" width="96" height="122" rx="22" fill="#ea580c" stroke="#7c2d12" stroke-width="4"/>
+              <rect x="52" y="72" width="72" height="36" rx="10" fill="#fb923c"/>
+              ${drawFogHedgehog(154, 178, { scale: 1.15, expr: "happy", bundle: true })}`;
+            break;
+          case "programmer":
+            s = `<rect width="420" height="260" fill="#090d16"/>
+              <rect x="210" y="34" width="184" height="124" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
+              <text x="224" y="64" fill="#4ade80" font-family="monospace" font-size="11">if (fog) {</text>
+              <text x="236" y="84" fill="#38bdf8" font-family="monospace" font-size="11">find("лошадка");</text>
+              <text x="224" y="104" fill="#4ade80" font-family="monospace" font-size="11">}</text>
+              <text x="224" y="136" fill="#fde047" font-family="monospace" font-size="11">0 ERRORS! 🎉</text>
+              <rect y="196" width="420" height="64" fill="#1e293b"/>
+              ${drawFogHedgehog(116, 178, { scale: 1.25, expr: "smug", glasses: true, bundle: false })}`;
+            break;
+          case "dreamer":
+            s = `<rect width="420" height="260" fill="#263540"/>
+              <ellipse cx="210" cy="145" rx="220" ry="110" fill="#e2ece9" opacity="0.35"/>
+              <g opacity="0.7" transform="translate(285,78)"><path d="M12 72 L16 36 Q20 14 38 10 L52 0 L54 16 Q64 28 58 44 L60 72 M26 72 L28 46 M46 72 L44 46" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/></g>
+              <text x="342" y="64" fill="#ffffff" font-size="34" font-weight="900">?</text>
+              <rect y="206" width="420" height="54" fill="#18232c"/>
+              ${drawFogHedgehog(108, 174, { scale: 1.25, expr: "wide", bundle: true })}`;
+            break;
+          case "detective":
+            s = `<rect width="420" height="260" fill="#1c1917"/>
+              <rect y="196" width="420" height="64" fill="#292524"/>
+              <text x="210" y="38" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="900">Кто съел последнюю конфету?</text>
+              <circle cx="275" cy="212" r="4" fill="#d97706"/><circle cx="295" cy="218" r="5" fill="#b45309"/>
+              <circle cx="288" cy="182" r="34" fill="rgba(186,230,253,0.22)" stroke="#fbbf24" stroke-width="5"/>
+              <line x1="258" y1="196" x2="220" y2="212" stroke="#78350f" stroke-width="7" stroke-linecap="round"/>
+              ${drawFogHedgehog(148, 174, { scale: 1.25, expr: "strict", hat: "cap", bundle: false })}`;
+            break;
+          case "musician":
+            s = `<rect width="420" height="260" fill="#1e1035"/>
+              <text x="80" y="68" font-size="28">🎵</text><text x="318" y="60" font-size="28">🎶</text><text x="260" y="102" font-size="24">✨</text>
+              <rect y="198" width="420" height="62" fill="#2e1065"/>
+              <ellipse cx="210" cy="204" rx="70" ry="18" fill="#78350f"/>
+              <text x="230" y="176" font-size="38">🎸</text>
+              ${drawFogHedgehog(165, 174, { scale: 1.28, expr: "happy", shades: true, bundle: false })}`;
+            break;
+          case "gardener":
+            s = `<rect width="420" height="260" fill="#143824"/>
+              <circle cx="290" cy="118" r="56" fill="#fde047" opacity="0.22"/>
+              <rect y="196" width="420" height="64" fill="#3f2b1d"/>
+              <ellipse cx="290" cy="120" rx="10" ry="24" fill="#22c55e" stroke="#fde047" stroke-width="3" transform="rotate(15 290 120)"/>
+              <text x="290" y="68" text-anchor="middle" fill="#fde047" font-size="15" font-weight="900">🏆 УРОЖАЙ ГОДА!</text>
+              ${drawFogHedgehog(162, 178, { scale: 1.28, expr: "happy", hat: "straw", bundle: false })}`;
+            break;
+          case "gamer":
+            s = `<rect width="420" height="260" fill="#0f0b21"/>
+              <rect x="24" y="22" width="112" height="92" rx="6" fill="#fb923c" stroke="#475569" stroke-width="4"/>
+              <circle cx="80" cy="96" r="24" fill="#fde047"/>
+              <rect x="225" y="42" width="170" height="114" rx="10" fill="#1e1b4b" stroke="#22d3ee" stroke-width="3.5"/>
+              <text x="310" y="92" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="900">ЕЩЁ ОДНУ КАТКУ</text>
+              <text x="310" y="114" text-anchor="middle" fill="#f472b6" font-size="13" font-weight="900">И СПАТЬ!</text>
+              <rect y="196" width="420" height="64" fill="#1e293b"/>
+              <text x="172" y="190" font-size="26">🎮</text>
+              ${drawFogHedgehog(118, 178, { scale: 1.25, expr: "wide", bundle: false })}`;
+            break;
+          case "romantic":
+            s = `<rect width="420" height="260" fill="#1b0f2e"/>
+              <text x="90" y="88" font-size="20">💖</text><text x="315" y="82" font-size="22">✨</text><text x="260" y="54" font-size="18">💗</text>
+              <rect y="198" width="420" height="62" fill="#2e1065"/>
+              <text x="242" y="176" font-size="38">💐</text>
+              <rect x="308" y="168" width="32" height="34" rx="6" fill="#f43f5e" stroke="#fecdd3" stroke-width="2"/>
+              ${drawFogHedgehog(162, 178, { scale: 1.28, expr: "happy", bundle: false })}`;
+            break;
+          case "minimalist":
+            s = `<rect width="420" height="260" fill="#08242b"/>
+              <circle cx="210" cy="115" r="78" fill="#fde047" opacity="0.22"/>
+              <rect y="182" width="420" height="78" fill="#0c4a6e"/>
+              <ellipse cx="210" cy="204" rx="88" ry="18" fill="#16a34a" stroke="#4ade80" stroke-width="2.5"/>
+              <text x="210" y="38" text-anchor="middle" fill="#fde68a" font-size="16" font-weight="800" letter-spacing="4">ДЗЕН</text>
+              ${drawFogHedgehog(204, 128, { scale: 1.25, expr: "chill", pose: "lotus", bundle: false })}`;
+            break;
+          case "boss":
+            s = `<rect width="420" height="260" fill="#111827"/>
+              <rect y="176" width="420" height="84" fill="#451a03"/>
+              <rect x="218" y="138" width="166" height="88" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+              <text x="301" y="164" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="900">ДОГОВОР</text>
+              <text x="301" y="186" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="900">Пятница — выходной</text>
+              ${drawFogHedgehog(126, 158, { scale: 1.3, expr: "smug", tie: true, bundle: false })}`;
+            break;
+          case "trickster":
+            s = `<rect width="420" height="260" fill="#1e2433"/>
+              <rect y="205" width="420" height="55" fill="#334155"/>
+              <rect x="28" y="20" width="240" height="36" rx="18" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+              <text x="148" y="43" text-anchor="middle" fill="#422006" font-size="13.5" font-weight="900">Зашёл только за хлебом</text>
+              <text x="212" y="114" font-size="28">🍄</text><text x="268" y="106" font-size="28">🛋️</text><text x="315" y="122" font-size="28">💡</text>
+              <polygon points="182,124 368,124 348,192 198,192" fill="rgba(226,232,240,0.22)" stroke="#cbd5e1" stroke-width="4"/>
+              ${drawFogHedgehog(124, 178, { scale: 1.25, expr: "happy", bundle: false })}`;
+            break;
+          case "rebel":
+            s = `<rect width="420" height="260" fill="#3b0764"/>
+              <circle cx="210" cy="165" r="95" fill="#f97316" opacity="0.75"/>
+              <rect y="196" width="420" height="64" fill="#18181b"/>
+              <text x="210" y="42" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">ПРАВИЛА НЕ ДЛЯ МЕНЯ</text>
+              <line x1="150" y1="204" x2="275" y2="204" stroke="#ec4899" stroke-width="7" stroke-linecap="round"/>
+              <line x1="262" y1="204" x2="278" y2="128" stroke="#ec4899" stroke-width="6" stroke-linecap="round"/>
+              ${drawFogHedgehog(202, 168, { scale: 1.25, expr: "smug", shades: true, bundle: false })}`;
+            break;
+          case "sleepy":
+            s = `<rect width="420" height="260" fill="#11102b"/>
+              <rect y="190" width="420" height="70" fill="#312e81"/>
+              <rect x="44" y="158" width="118" height="44" rx="20" fill="#e0e7ff" stroke="#818cf8" stroke-width="3"/>
+              <circle cx="310" cy="176" r="24" fill="#ef4444"/><text x="310" y="181" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">07:00</text>
+              <path d="M270 156 H350 V112 H270 Z" fill="#94a3b8" stroke="#475569" stroke-width="3"/>
+              <text x="310" y="88" text-anchor="middle" fill="#fde047" font-size="14" font-weight="900">БЗЫНЬ! 💥</text>
+              ${drawFogHedgehog(152, 168, { scale: 1.25, expr: "chill", hat: "nightcap", bundle: false })}`;
+            break;
+          default:
+            s = `<rect width="420" height="260" fill="#0f2e22"/>
+              <circle cx="210" cy="145" r="105" fill="#fde047" opacity="0.18"/>
+              <text x="52" y="54" font-size="24">🍀</text><text x="128" y="88" font-size="22">⭐</text>
+              <text x="292" y="72" font-size="24">🍂</text><text x="352" y="118" font-size="24">🍀</text>
+              <rect x="136" y="22" width="148" height="38" rx="19" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+              <text x="210" y="46" text-anchor="middle" fill="#422006" font-size="16" font-weight="900">МОЙ ДЕНЬ! ✨</text>
+              ${drawFogHedgehog(202, 178, { scale: 1.32, expr: "happy", bundle: true })}`;
+            break;
+        }
+        return `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
+      }
+
+      /* ========================================================================
+         SVG-ГЕНЕРАТОР 4: 12 КИНЕМАТОГРАФИЧНЫХ ПОРТРЕТОВ СТЭТХЭМА
+         ======================================================================== */
+      function buildStathamSVG(scene) {
+        const uid = "st_" + scene;
+        let bg = ["#1c1917", "#7c2d12", "#f59e0b"];
+        let decor = "";
+        let shades = false;
+
+        if (scene === "sunglasses") { bg = ["#111827", "#78350f", "#fbbf24"]; shades = true; decor = `<circle cx="180" cy="110" r="110" fill="#f59e0b" opacity="0.16"/>`; }
+        else if (scene === "rain") { bg = ["#090d16", "#1e293b", "#38bdf8"]; decor = `<g stroke="#93c5fd" stroke-width="1.3" opacity="0.35"><line x1="40" y1="10" x2="20" y2="90"/><line x1="95" y1="20" x2="75" y2="110"/><line x1="260" y1="15" x2="240" y2="105"/><line x1="315" y1="30" x2="295" y2="120"/></g>`; }
+        else if (scene === "suit") { bg = ["#0f0f12", "#27272a", "#d97706"]; decor = `<rect x="24" y="24" width="312" height="232" fill="none" stroke="#f59e0b" stroke-opacity="0.18" stroke-width="1.5"/>`; }
+        else if (scene === "headlights") { bg = ["#09090b", "#450a0a", "#f59e0b"]; shades = true; decor = `<ellipse cx="64" cy="165" rx="44" ry="18" fill="#fef08a" opacity="0.35"/><ellipse cx="296" cy="165" rx="44" ry="18" fill="#fef08a" opacity="0.35"/>`; }
+        else if (scene === "gym") { bg = ["#140a0a", "#7f1d1d", "#ef4444"]; decor = `<rect x="28" y="70" width="14" height="60" rx="4" fill="#ef4444" opacity="0.35"/><rect x="318" y="70" width="14" height="60" rx="4" fill="#ef4444" opacity="0.35"/><line x1="42" y1="100" x2="318" y2="100" stroke="#fca5a5" stroke-width="4" opacity="0.22"/>`; }
+        else if (scene === "coffee") { bg = ["#17110d", "#451a03", "#d97706"]; decor = `<path d="M56 150 Q64 125 56 105 M72 145 Q80 120 72 100" fill="none" stroke="#fde68a" stroke-width="2.5" opacity="0.32" stroke-linecap="round"/>`; }
+        else if (scene === "phone") { bg = ["#0b1120", "#1e3a8a", "#38bdf8"]; decor = `<circle cx="300" cy="84" r="24" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.35"/><circle cx="300" cy="84" r="38" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.2"/>`; }
+        else if (scene === "clock") { bg = ["#111015", "#3b0764", "#f59e0b"]; decor = `<g transform="translate(68,78)" opacity="0.32"><circle cx="0" cy="0" r="34" fill="none" stroke="#fbbf24" stroke-width="2.5"/><line x1="0" y1="0" x2="0" y2="-20" stroke="#fbbf24" stroke-width="2.5"/><line x1="0" y1="0" x2="15" y2="8" stroke="#fbbf24" stroke-width="2.5"/></g>`; }
+        else if (scene === "chess") { bg = ["#0f1115", "#1f2937", "#fbbf24"]; decor = `<g opacity="0.16" fill="#fbbf24"><rect x="20" y="20" width="28" height="28"/><rect x="76" y="20" width="28" height="28"/><rect x="48" y="48" width="28" height="28"/><rect x="284" y="20" width="28" height="28"/></g>`; }
+        else if (scene === "wolf") { bg = ["#0a0f14", "#1e293b", "#94a3b8"]; decor = `<circle cx="292" cy="64" r="28" fill="#e2e8f0" opacity="0.24"/>`; }
+        else if (scene === "spotlight") { bg = ["#09090b", "#3f1d0d", "#fbbf24"]; decor = `<polygon points="180,0 70,280 290,280" fill="#fde68a" opacity="0.13"/>`; }
+        else { bg = ["#1c0f0a", "#9a3412", "#f59e0b"]; shades = true; decor = `<circle cx="180" cy="135" r="95" fill="#fb923c" opacity="0.26"/>`; }
+
+        const eyes = shades
+          ? `<rect x="-32" y="70" width="28" height="15" rx="4" fill="#09090b" stroke="${bg[2]}" stroke-width="1.8"/><rect x="4" y="70" width="28" height="15" rx="4" fill="#09090b" stroke="${bg[2]}" stroke-width="1.8"/><line x1="-4" y1="76" x2="4" y2="76" stroke="${bg[2]}" stroke-width="2"/>`
+          : `<ellipse cx="-16" cy="78" rx="4.5" ry="2.6" fill="#18181b"/><ellipse cx="16" cy="78" rx="4.5" ry="2.6" fill="#18181b"/>`;
+
+        return `
+          <svg viewBox="0 0 360 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><radialGradient id="${uid}_r" cx="50%" cy="38%" r="68%"><stop offset="0%" stop-color="${bg[1]}"/><stop offset="100%" stop-color="${bg[0]}"/></radialGradient></defs>
+            <rect width="360" height="280" fill="url(#${uid}_r)"/>
+            ${decor}
+            <g transform="translate(180, 26)">
+              <path d="M-95 250 C-92 178 -56 154 0 154 C56 154 92 178 95 250 Z" fill="#141316" stroke="${bg[2]}" stroke-opacity="0.35" stroke-width="2"/>
+              <path d="M-28 156 L0 218 L28 156 Z" fill="#1f1e24"/>
+              <rect x="-20" y="122" width="40" height="40" rx="10" fill="#9c735a"/>
+              <path d="M-38 72 C-38 30 38 30 38 72 C38 112 24 134 0 136 C-24 134 -38 112 -38 72 Z" fill="#b88b6e"/>
+              <path d="M0 32 C24 32 38 48 38 72 C38 112 24 134 0 136 Z" fill="rgba(0,0,0,0.28)"/>
+              <path d="M-34 94 C-32 122 -18 135 0 136 C18 135 32 122 34 94 C24 106 12 110 0 110 C-12 110 -24 106 -34 94 Z" fill="#2c2420" opacity="0.45"/>
+              <path d="M-26 68 L-8 72 M26 68 L8 72" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/>
+              ${eyes}
+              <path d="M0 76 L-3 94 L4 96" fill="none" stroke="#7c553e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M-12 112 Q0 109 12 112" fill="none" stroke="#3f271b" stroke-width="2.8" stroke-linecap="round"/>
+            </g>
+          </svg>`;
+      }
+
+      /* ========================================================================
+         СОСТОЯНИЕ, НЕПОВТОРЯЮЩИЕСЯ КОЛОДЫ И ЕЖЕДНЕВНЫЙ СБРОС ПО IP
+         ======================================================================== */
+      let activeTab = "hedgehog";
+      let currentMode = "unlimited";
+      let stathamMode = "unlimited";
+      let currentHedgehog = null;
+      let currentStathamQuote = null;
+      let isRolling = false;
+      let visitorIp = "local";
+      let ipState = null;
+
+      const els = {
+        tabHedgehog: document.getElementById("tab-hedgehog"),
+        tabStatham: document.getElementById("tab-statham"),
+        panelHedgehog: document.getElementById("panel-hedgehog"),
+        panelStatham: document.getElementById("panel-statham"),
+        modeUnlimited: document.getElementById("mode-unlimited"),
+        modeDaily: document.getElementById("mode-daily"),
+        stathamModeUnlimited: document.getElementById("statham-mode-unlimited"),
+        stathamModeDaily: document.getElementById("statham-mode-daily"),
+        artBox: document.getElementById("hedgehog-art-box"),
+        introPrompt: document.getElementById("intro-prompt"),
+        dailyLockNote: document.getElementById("daily-lock-note"),
+        stathamDailyLockNote: document.getElementById("statham-daily-lock-note"),
+        rollingStatus: document.getElementById("rolling-status"),
+        rollingTitle: document.getElementById("rolling-title"),
+        resultContent: document.getElementById("result-content"),
+        resRarity: document.getElementById("res-rarity"),
+        resTitle: document.getElementById("res-title"),
+        resDesc: document.getElementById("res-desc"),
+        resAdvice: document.getElementById("res-advice"),
+        statFogVal: document.getElementById("stat-fog-val"),
+        statFogBar: document.getElementById("stat-fog-bar"),
+        statSpikyVal: document.getElementById("stat-spiky-val"),
+        statSpikyBar: document.getElementById("stat-spiky-bar"),
+        statCozyVal: document.getElementById("stat-cozy-val"),
+        statCozyBar: document.getElementById("stat-cozy-bar"),
+        memeSvgWrap: document.getElementById("meme-svg-wrap"),
+        memeCaption: document.getElementById("meme-caption"),
+        rollBtn: document.getElementById("roll-btn"),
+        copyBtn: document.getElementById("copy-btn"),
+        sparklesLayer: document.getElementById("sparkles-layer"),
+        stathamPoster: document.getElementById("statham-poster"),
+        stathamBgLayer: document.getElementById("statham-bg-layer"),
+        stathamTapBadge: document.getElementById("statham-tap-badge"),
+        stathamQuoteText: document.getElementById("statham-quote-text"),
+        stathamNextBtn: document.getElementById("statham-next-btn"),
+        stathamCopyBtn: document.getElementById("statham-copy-btn"),
+        toast: document.getElementById("toast")
+      };
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function shuffleIndices(length, avoidFirst) {
+        const arr = Array.from({ length }, (_, i) => i);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        }
+        if (avoidFirst !== null && avoidFirst !== undefined && arr.length > 1 && arr[0] === avoidFirst) {
+          const swapIdx = 1 + Math.floor(Math.random() * (arr.length - 1));
+          const tmp = arr[0]; arr[0] = arr[swapIdx]; arr[swapIdx] = tmp;
+        }
+        return arr;
+      }
+
+      function getStorageKey() { return `yozg_state_${visitorIp}_${getTodayKey()}`; }
+
+      function createFreshState() {
+        return {
+          date: getTodayKey(),
+          hDeck: shuffleIndices(HEDGEHOGS.length, null),
+          hPos: 0,
+          hLast: null,
+          hDailyId: null,
+          sDeck: shuffleIndices(STATHAM_QUOTES.length, null),
+          sPos: 0,
+          sLast: null,
+          sDailyIdx: null
+        };
+      }
+
+      function saveState() {
+        try { safeSet(getStorageKey(), JSON.stringify(ipState)); } catch (e) {}
+      }
+
+      function loadState() {
+        const today = getTodayKey();
+        try {
+          const raw = safeGet(getStorageKey());
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.date === today && Array.isArray(p.hDeck) && p.hDeck.length === HEDGEHOGS.length && Array.isArray(p.sDeck) && p.sDeck.length === STATHAM_QUOTES.length) {
+              ipState = p;
+              return;
+            }
+          }
+        } catch (e) {}
+        ipState = createFreshState();
+        saveState();
+      }
+
+      function ensureFreshDay() {
+        if (!ipState || ipState.date !== getTodayKey()) {
+          ipState = createFreshState();
+          saveState();
+          currentHedgehog = null;
+          currentStathamQuote = null;
+          return true;
+        }
+        return false;
+      }
+
+      async function resolveVisitorIp() {
+        try {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 2000);
+          const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
+          clearTimeout(tid);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data.ip === "string" && data.ip.trim()) return data.ip.trim();
+          }
+        } catch (e) {}
+        return "local";
+      }
+
+      /* Toast & Clipboard */
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2300);
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Скопировано!");
+        } catch (e) {
+          showToast("Не удалось скопировать");
+        }
+      }
+
+      /* Тултипы */
+      function initTooltips() {
+        const wraps = document.querySelectorAll(".stat-label-wrap");
+        wraps.forEach((wrap) => {
+          const btn = wrap.querySelector(".tooltip-trigger");
+          if (!btn) return;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isOpen = wrap.classList.contains("tooltip-open");
+            wraps.forEach((w) => w.classList.remove("tooltip-open"));
+            if (!isOpen) wrap.classList.add("tooltip-open");
+          });
+        });
+        document.addEventListener("click", () => {
+          wraps.forEach((w) => w.classList.remove("tooltip-open"));
+        });
+      }
+
+      /* Переключение главных вкладок */
+      function switchMainTab(tab) {
+        if (activeTab === tab) return;
+        activeTab = tab;
+        document.body.classList.toggle("mode-hedgehog", tab === "hedgehog");
+        document.body.classList.toggle("mode-statham", tab === "statham");
+        els.tabHedgehog.classList.toggle("active", tab === "hedgehog");
+        els.tabHedgehog.setAttribute("aria-selected", String(tab === "hedgehog"));
+        els.tabStatham.classList.toggle("active", tab === "statham");
+        els.tabStatham.setAttribute("aria-selected", String(tab === "statham"));
+        els.panelHedgehog.classList.toggle("active", tab === "hedgehog");
+        els.panelStatham.classList.toggle("active", tab === "statham");
+      }
+
+      /* Логика Ежа */
+      function drawNextHedgehog() {
+        if (ipState.hPos >= HEDGEHOGS.length) {
+          ipState.hDeck = shuffleIndices(HEDGEHOGS.length, ipState.hLast);
+          ipState.hPos = 0;
+        }
+        const idx = ipState.hDeck[ipState.hPos];
+        ipState.hPos += 1;
+        ipState.hLast = idx;
+        if (ipState.hPos >= HEDGEHOGS.length) {
+          ipState.hDeck = shuffleIndices(HEDGEHOGS.length, idx);
+          ipState.hPos = 0;
+        }
+        saveState();
+        return HEDGEHOGS[idx];
+      }
+
+      function spawnSparkles(color) {
+        els.sparklesLayer.innerHTML = "";
+        const colors = [color, "#ffb84d", "#3ee09e", "#38e8ff", "#ff6b7a"];
+        for (let i = 0; i < 16; i++) {
+          const dot = document.createElement("span");
+          dot.className = "sparkle-particle";
+          const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
+          const dist = 64 + Math.random() * 88;
+          dot.style.left = "50%";
+          dot.style.top = "120px";
+          dot.style.background = colors[i % colors.length];
+          dot.style.boxShadow = `0 0 10px ${colors[i % colors.length]}`;
+          dot.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+          dot.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+          els.sparklesLayer.appendChild(dot);
+        }
+        setTimeout(() => { els.sparklesLayer.innerHTML = ""; }, 900);
+      }
+
+      function renderHedgehog(h, withAnim) {
+        currentHedgehog = h;
+        const meta = RARITY_META[h.rarity] || RARITY_META.common;
+        els.introPrompt.classList.add("hidden");
+        els.artBox.innerHTML = buildHedgehogSVG(h);
+        els.resRarity.textContent = meta.label;
+        els.resRarity.className = "rarity-tag " + meta.className;
+        els.resTitle.textContent = `${h.icon} ${h.title}`;
+        els.resDesc.textContent = h.desc;
+        els.resAdvice.textContent = `✨ Совет дня: ${h.advice}`;
+        els.memeSvgWrap.innerHTML = buildMemeSVG(h);
+        els.memeCaption.textContent = h.memeCaption;
+
+        els.resultContent.classList.remove("visible");
+        void els.resultContent.offsetWidth;
+        els.resultContent.classList.add("visible");
+        els.copyBtn.classList.add("visible");
+
+        els.statFogBar.style.width = "0%";
+        els.statSpikyBar.style.width = "0%";
+        els.statCozyBar.style.width = "0%";
+        els.statFogVal.textContent = `${h.stats.fog}%`;
+        els.statSpikyVal.textContent = `${h.stats.spiky}%`;
+        els.statCozyVal.textContent = `${h.stats.cozy}%`;
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            els.statFogBar.style.width = `${h.stats.fog}%`;
+            els.statSpikyBar.style.width = `${h.stats.spiky}%`;
+            els.statCozyBar.style.width = `${h.stats.cozy}%`;
+          }, 35);
+        });
+
+        if (withAnim) {
+          els.artBox.classList.remove("pop-reveal");
+          void els.artBox.offsetWidth;
+          els.artBox.classList.add("pop-reveal");
+          spawnSparkles(h.palette[2]);
+        }
+        updateHedgeControls();
+      }
+
+      function updateHedgeControls() {
+        if (currentMode === "daily") {
+          if (ipState && ipState.hDailyId !== null) {
+            els.dailyLockNote.classList.add("visible");
+            els.rollBtn.disabled = true;
+            els.rollBtn.textContent = "Ёж дня уже выбран";
+          } else {
+            els.dailyLockNote.classList.remove("visible");
+            els.rollBtn.disabled = false;
+            els.rollBtn.textContent = "Узнать своего ежа";
+          }
+        } else {
+          els.dailyLockNote.classList.remove("visible");
+          els.rollBtn.disabled = false;
+          els.rollBtn.textContent = currentHedgehog ? "Следующий ёж" : "Узнать своего ежа";
+        }
+      }
+
+      function startRoll() {
+        ensureFreshDay();
+        if (isRolling) return;
+        if (currentMode === "daily" && ipState.hDailyId !== null) return;
+
+        isRolling = true;
+        els.rollBtn.disabled = true;
+        els.introPrompt.classList.add("hidden");
+        els.resultContent.classList.remove("visible");
+        els.copyBtn.classList.remove("visible");
+        els.rollingStatus.classList.add("visible");
+        els.artBox.classList.remove("pop-reveal");
+        els.artBox.classList.add("rolling");
+
+        const target = currentMode === "daily"
+          ? HEDGEHOGS[Math.floor(Math.random() * HEDGEHOGS.length)]
+          : drawNextHedgehog();
+
+        const timer = setInterval(() => {
+          const tmp = HEDGEHOGS[Math.floor(Math.random() * HEDGEHOGS.length)];
+          els.artBox.innerHTML = buildHedgehogSVG(tmp);
+          els.rollingTitle.textContent = `${tmp.icon} ${tmp.title}`;
+        }, 85);
+
+        setTimeout(() => {
+          clearInterval(timer);
+          isRolling = false;
+          els.artBox.classList.remove("rolling");
+          els.rollingStatus.classList.remove("visible");
+          if (currentMode === "daily") {
+            ipState.hDailyId = target.id;
+            saveState();
+          }
+          renderHedgehog(target, true);
+        }, 480);
+      }
+
+      function switchHedgeMode(mode) {
+        ensureFreshDay();
+        if (isRolling || currentMode === mode) return;
+        currentMode = mode;
+        els.modeUnlimited.classList.toggle("active", mode === "unlimited");
+        els.modeUnlimited.setAttribute("aria-selected", String(mode === "unlimited"));
+        els.modeDaily.classList.toggle("active", mode === "daily");
+        els.modeDaily.setAttribute("aria-selected", String(mode === "daily"));
+
+        if (mode === "daily") {
+          if (ipState.hDailyId !== null) {
+            const found = HEDGEHOGS.find((h) => h.id === ipState.hDailyId);
+            if (found) { renderHedgehog(found, false); return; }
+          }
+          els.resultContent.classList.remove("visible");
+          els.copyBtn.classList.remove("visible");
+          els.introPrompt.classList.remove("hidden");
+          els.artBox.innerHTML = buildMysterySVG();
+          currentHedgehog = null;
+        } else if (ipState.hLast !== null) {
+          renderHedgehog(HEDGEHOGS[ipState.hLast], false);
+          return;
+        }
+        updateHedgeControls();
+      }
+
+      /* Логика Стэтхэма */
+      function drawNextStatham() {
+        if (ipState.sPos >= STATHAM_QUOTES.length) {
+          ipState.sDeck = shuffleIndices(STATHAM_QUOTES.length, ipState.sLast);
+          ipState.sPos = 0;
+        }
+        const idx = ipState.sDeck[ipState.sPos];
+        ipState.sPos += 1;
+        ipState.sLast = idx;
+        if (ipState.sPos >= STATHAM_QUOTES.length) {
+          ipState.sDeck = shuffleIndices(STATHAM_QUOTES.length, idx);
+          ipState.sPos = 0;
+        }
+        saveState();
+        return STATHAM_QUOTES[idx];
+      }
+
+      function renderStathamQuote(q, animate) {
+        currentStathamQuote = q;
+        const apply = () => {
+          els.stathamQuoteText.textContent = q.text;
+          els.stathamBgLayer.innerHTML = buildStathamSVG(q.scene);
+        };
+        if (!animate) {
+          apply();
+        } else {
+          els.stathamPoster.classList.add("switching");
+          setTimeout(() => {
+            apply();
+            els.stathamPoster.classList.remove("switching");
+          }, 180);
+        }
+        updateStathamControls();
+      }
+
+      function updateStathamControls() {
+        if (stathamMode === "daily") {
+          if (ipState && ipState.sDailyIdx !== null) {
+            els.stathamDailyLockNote.classList.add("visible");
+            els.stathamPoster.classList.add("locked");
+            els.stathamTapBadge.textContent = "Совет дня получен";
+            els.stathamNextBtn.disabled = true;
+            els.stathamNextBtn.textContent = "Совет дня уже выбран";
+            els.stathamCopyBtn.classList.add("visible");
+          } else {
+            els.stathamDailyLockNote.classList.remove("visible");
+            els.stathamPoster.classList.remove("locked");
+            els.stathamTapBadge.textContent = "Нажми, чтобы открыть";
+            els.stathamNextBtn.disabled = false;
+            els.stathamNextBtn.textContent = "Узнать совет дня";
+            els.stathamCopyBtn.classList.remove("visible");
+          }
+        } else {
+          els.stathamDailyLockNote.classList.remove("visible");
+          els.stathamPoster.classList.remove("locked");
+          els.stathamTapBadge.textContent = "Нажми на постер ↻";
+          els.stathamNextBtn.disabled = false;
+          els.stathamNextBtn.textContent = "Ещё совет";
+          els.stathamCopyBtn.classList.add("visible");
+        }
+      }
+
+      function handleStathamAction(animate) {
+        ensureFreshDay();
+        if (stathamMode === "daily") {
+          if (ipState.sDailyIdx !== null) return;
+          const randIdx = Math.floor(Math.random() * STATHAM_QUOTES.length);
+          ipState.sDailyIdx = randIdx;
+          saveState();
+          renderStathamQuote(STATHAM_QUOTES[randIdx], animate);
+          return;
+        }
+        renderStathamQuote(drawNextStatham(), animate);
+      }
+
+      function switchStathamMode(mode) {
+        ensureFreshDay();
+        if (stathamMode === mode) return;
+        stathamMode = mode;
+        els.stathamModeUnlimited.classList.toggle("active", mode === "unlimited");
+        els.stathamModeUnlimited.setAttribute("aria-selected", String(mode === "unlimited"));
+        els.stathamModeDaily.classList.toggle("active", mode === "daily");
+        els.stathamModeDaily.setAttribute("aria-selected", String(mode === "daily"));
+
+        if (mode === "daily") {
+          if (ipState.sDailyIdx !== null) {
+            renderStathamQuote(STATHAM_QUOTES[ipState.sDailyIdx], false);
+            return;
+          }
+          currentStathamQuote = null;
+          els.stathamQuoteText.textContent = "Нажми на постер или кнопку ниже, чтобы получить свой единственный совет дня от Стэтхэма.";
+          els.stathamBgLayer.innerHTML = buildStathamSVG("sunglasses");
+          updateStathamControls();
+        } else {
+          if (ipState.sLast !== null) renderStathamQuote(STATHAM_QUOTES[ipState.sLast], false);
+          else handleStathamAction(false);
+        }
+      }
+
+      /* Частицы фона */
+      function initParticles() {
+        const canvas = document.getElementById("particles-canvas");
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext("2d");
+        let w = 0, h = 0;
+        const particles = [];
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        for (let i = 0; i < 38; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.5 + Math.random() * 2.6,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: -0.15 - Math.random() * 0.42,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        function animate() {
+          ctx.clearRect(0, 0, w, h);
+          const isStatham = activeTab === "statham";
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.phase += 0.024;
+            if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+            if (p.x < -10) p.x = w + 10;
+            if (p.x > w + 10) p.x = -10;
+            const alpha = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(p.phase));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = isStatham ? `rgba(245, 158, 11, ${alpha * 0.72})` : `rgba(110, 231, 183, ${alpha * 0.85})`;
+            ctx.shadowColor = isStatham ? "#ef4444" : "#3ee09e";
+            ctx.shadowBlur = 10;
+            ctx.fill();
+          }
+          requestAnimationFrame(animate);
+        }
+        animate();
+      }
+
+      /* Инициализация */
+      window.addEventListener("load", async () => {
+        els.artBox.innerHTML = buildMysterySVG();
+        initTooltips();
+        initParticles();
+
+        // Мгновенная загрузка с 'local', затем бесшовное переключение на реальный IP
+        loadState();
+        if (ipState.hLast !== null) renderHedgehog(HEDGEHOGS[ipState.hLast], false);
+        else updateHedgeControls();
+
+        if (ipState.sLast !== null) renderStathamQuote(STATHAM_QUOTES[ipState.sLast], false);
+        else handleStathamAction(false);
+
+        els.tabHedgehog.addEventListener("click", () => switchMainTab("hedgehog"));
+        els.tabStatham.addEventListener("click", () => switchMainTab("statham"));
+        els.rollBtn.addEventListener("click", startRoll);
+        els.modeUnlimited.addEventListener("click", () => switchHedgeMode("unlimited"));
+        els.modeDaily.addEventListener("click", () => switchHedgeMode("daily"));
+        els.stathamModeUnlimited.addEventListener("click", () => switchStathamMode("unlimited"));
+        els.stathamModeDaily.addEventListener("click", () => switchStathamMode("daily"));
+
+        els.copyBtn.addEventListener("click", () => {
+          if (!currentHedgehog) return;
+          const h = currentHedgehog;
+          copyToClipboard(`🦔 Сегодня я — ${h.title} ${h.icon}\n${h.desc}\n✨ Совет дня: ${h.advice}\n🎞️ Мем: ${h.memeCaption}\nhttps://yozg.fun`);
+        });
+
+        els.stathamPoster.addEventListener("click", () => handleStathamAction(true));
+        els.stathamPoster.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleStathamAction(true); }
+        });
+        els.stathamNextBtn.addEventListener("click", () => handleStathamAction(true));
+        els.stathamCopyBtn.addEventListener("click", () => {
+          if (!currentStathamQuote) return;
+          copyToClipboard(`«${currentStathamQuote.text}»\n— Джейсон Стэтхэм\nhttps://yozg.fun`);
+        });
+
+        const ip = await resolveVisitorIp();
+        if (ip && ip !== visitorIp) {
+          visitorIp = ip;
+          loadState();
+          ensureFreshDay();
+          if (currentMode === "daily" && ipState.hDailyId !== null) {
+            const found = HEDGEHOGS.find((h) => h.id === ipState.hDailyId);
+            if (found) renderHedgehog(found, false);
+          }
+          if (stathamMode === "daily" && ipState.sDailyIdx !== null) {
+            renderStathamQuote(STATHAM_QUOTES[ipState.sDailyIdx], false);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
