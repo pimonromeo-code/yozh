@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>yozg.fun — Какой ты сегодня ёж? &amp; Совет дня от Стэтхэма</title>
+  <title>yozh.fun — Какой ты сегодня ёж? &amp; Совет дня от Стэтхэма</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" rel="stylesheet" />
@@ -779,7 +779,7 @@
     <header class="top-bar">
       <div class="brand-badge">
         <span class="brand-dot"></span>
-        <span>yozg.fun</span>
+        <span>yozh.fun</span>
       </div>
 
       <nav class="main-tabs" role="tablist" aria-label="Выбор раздела">
@@ -929,7 +929,7 @@
       </div>
     </section>
 
-    <footer class="footer">yozg.fun — ежедневная доза ежиной мудрости и суровых советов</footer>
+    <footer class="footer">yozh.fun — ежедневная доза ежиной мудрости и суровых советов</footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2324,7 +2324,7 @@
         els.copyBtn.addEventListener("click", () => {
           if (!currentHedgehog) return;
           const h = currentHedgehog;
-          copyToClipboard(`🦔 Сегодня я — ${h.title} ${h.icon}\n${h.desc}\n✨ Совет дня: ${h.advice}\n🎞️ Мем: ${h.memeCaption}\nhttps://yozg.fun`);
+          copyToClipboard(`🦔 Сегодня я — ${h.title} ${h.icon}\n${h.desc}\n✨ Совет дня: ${h.advice}\n🎞️ Мем: ${h.memeCaption}\nhttps://yozh.fun`);
         });
 
         els.stathamPoster.addEventListener("click", () => handleStathamAction(true));
@@ -2334,7 +2334,7 @@
         els.stathamNextBtn.addEventListener("click", () => handleStathamAction(true));
         els.stathamCopyBtn.addEventListener("click", () => {
           if (!currentStathamQuote) return;
-          copyToClipboard(`«${currentStathamQuote.text}»\n— Джейсон Стэтхэм\nhttps://yozg.fun`);
+          copyToClipboard(`«${currentStathamQuote.text}»\n— Джейсон Стэтхэм\nhttps://yozh.fun`);
         });
 
         const ip = await resolveVisitorIp();
